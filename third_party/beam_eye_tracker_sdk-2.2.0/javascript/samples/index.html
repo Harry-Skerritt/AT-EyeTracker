@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beam SDK JavaScript Samples</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f7f8fa;
+        color: #1f2328;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      main {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 16px;
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      header {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      h1 {
+        flex: 1 1 280px;
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      .toolbar {
+        align-items: center;
+        display: flex;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      select,
+      button {
+        border: 1px solid #c7ccd1;
+        border-radius: 6px;
+        font: inherit;
+        min-height: 36px;
+      }
+
+      select {
+        background: #ffffff;
+        min-width: 220px;
+        padding: 0 32px 0 10px;
+      }
+
+      button {
+        background: #ffffff;
+        color: #1f2328;
+        cursor: pointer;
+        font-weight: 600;
+        min-width: 72px;
+        padding: 0 12px;
+      }
+
+      a.sample-link {
+        align-items: center;
+        border: 1px solid #c7ccd1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        color: #1f2328;
+        display: inline-flex;
+        font: inherit;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 0 12px;
+        text-decoration: none;
+      }
+
+      button:disabled,
+      select:disabled {
+        cursor: default;
+        opacity: 0.55;
+      }
+
+      #run {
+        background: #166534;
+        border-color: #166534;
+        color: #ffffff;
+      }
+
+      #stop {
+        background: #9f1239;
+        border-color: #9f1239;
+        color: #ffffff;
+      }
+
+      #log {
+        background: #101418;
+        border-radius: 8px;
+        box-sizing: border-box;
+        color: #d8dee9;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          monospace;
+        font-size: 13px;
+        line-height: 1.45;
+        margin: 0;
+        min-height: 0;
+        overflow: auto;
+        padding: 16px;
+        white-space: pre-wrap;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: #16181c;
+          color: #f0f2f4;
+        }
+
+        select,
+        button {
+          background: #22262c;
+          border-color: #4a515b;
+          color: #f0f2f4;
+        }
+
+        a.sample-link {
+          border-color: #4a515b;
+          color: #f0f2f4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Beam SDK JavaScript Samples</h1>
+        <div class="toolbar">
+          <select id="sample" aria-label="Sample">
+            <option value="sync">Wait data access</option>
+            <option value="polling">Polling data access</option>
+            <option value="async">Async data access</option>
+            <option value="auto-start">Auto start Beam</option>
+          </select>
+          <button id="run" type="button">Run</button>
+          <button id="stop" type="button" disabled>Stop</button>
+          <button id="clear" type="button">Clear</button>
+          <a class="sample-link" href="./cockpit_view/">Cockpit view</a>
+        </div>
+      </header>
+      <pre id="log" aria-live="polite"></pre>
+    </main>
+    <script type="module" src="./sample_runner.js"></script>
+  </body>
+</html>

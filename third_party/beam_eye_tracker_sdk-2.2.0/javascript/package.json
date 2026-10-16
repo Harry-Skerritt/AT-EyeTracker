@@ -1,0 +1,27 @@
+{
+  "name": "@eyeware/beam-eye-tracker",
+  "version": "2.2.0",
+  "description": "Beta JavaScript and WebAssembly client for the Beam Eye Tracker SDK.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "browser": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./index.js",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./lib/beam_eye_tracker_client.wasm": "./lib/beam_eye_tracker_client.wasm"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "README.md",
+    "LICENSE.md"
+  ]
+}

@@ -1,0 +1,11 @@
+Download
+=================
+
+.. button-link:: https://eyewarecistorage.blob.core.windows.net/beam-sdk/beam_eye_tracker_sdk-2.2.0.zip
+   :color: primary
+   :expand:
+
+   Download Beam Eye Tracker SDK package |version|
+
+By clicking on "Download Beam Eye Tracker SDK package", you agree to the :doc:`license`
+and the `Beam Terms of Use <https://beam.eyeware.tech/license.html>`__.
