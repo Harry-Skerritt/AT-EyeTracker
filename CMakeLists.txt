@@ -3,8 +3,38 @@ project(AT_EyeTracker)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(${PROJECT_NAME} main.cpp)
+# SDL
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_STATIC ON CACHE BOOL "" FORCE)
 
+add_subdirectory(third_party/SDL)
+
+# DearImGUI
+file (GLOB IMGUI_SOURCES
+        third_party/imgui/imgui.cpp
+        third_party/imgui/imgui_draw.cpp
+        third_party/imgui/imgui_tables.cpp
+        third_party/imgui/imgui_widgets.cpp
+        third_party/imgui/backends/imgui_impl_sdl3.cpp
+        third_party/imgui/backends/imgui_impl_opengl3.cpp
+)
+
+
+add_library(imgui STATIC ${IMGUI_SOURCES})
+
+target_include_directories(imgui PUBLIC
+        third_party/imgui
+        third_party/imgui/backends
+)
+
+target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
+
+# Setup Exec
+add_executable(${PROJECT_NAME}
+        main.cpp
+)
+
+# Beam Eye Tracking SDK
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/beam_eye_tracker_sdk-2.2.0/include
 )
@@ -23,6 +53,17 @@ elseif (UNIX)
     )
 endif ()
 
+# Add Libs
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    beam_eye_tracker_client
+        beam_eye_tracker_client
+        SDL3::SDL3-static
+        imgui
 )
+
+# OpenGL linking
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE opengl32)
+elseif (APPLE)
+    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework OpenGL")
+endif()
+
