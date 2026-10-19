@@ -14,15 +14,27 @@ int main() {
     }
 
     // Eye Tracker Init
-    auto *beam_api = new EyeTracker("MyImmersiveGame", {1, 1, 1, 1});
+    eyeware::beam_eye_tracker::ViewportGeometry initial_viewport;
+    initial_viewport.point_00 = eyeware::beam_eye_tracker::Point(0, 0);
+    initial_viewport.point_11 = eyeware::beam_eye_tracker::Point(1920, 1080);
+    auto *beam_api = new EyeTracker("MyImmersiveGame", initial_viewport);
+
+    try {
+        beam_api->StartTracking(false);
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << std::endl;
+    }
 
     auto ver = beam_api->GetAPI()->get_version();
     printf("SDK Version: %d.%d.%d.%d\n",
         ver.major, ver.minor, ver.patch, ver.build);
 
+
     // Window Init
     auto main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720});
 
+
+    // Main App Loop
     while (main_window->WindowIsOpen()) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -33,6 +45,7 @@ int main() {
         main_window->Render();
     }
 
+    delete beam_api;
     SDL_Quit();
     return 0;
 }

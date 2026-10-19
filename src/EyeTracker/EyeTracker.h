@@ -6,18 +6,23 @@
 #define EYETRACKER_H
 #include <memory>
 
+#include "../CustomTrackingListener/CustomTrackingListener.h"
 #include "eyeware/beam_eye_tracker.h"
 
 
 class EyeTracker {
 public:
     EyeTracker(const char* name, eyeware::beam_eye_tracker::ViewportGeometry viewport_geometry);
-    ~EyeTracker() = default;
+    ~EyeTracker();
 
-    eyeware::beam_eye_tracker::API* GetAPI() const { return api.get(); }
+    eyeware::beam_eye_tracker::API* GetAPI() const { return m_api.get(); }
+
+    void StartTracking(bool autostart = false);
 
 private:
-    std::unique_ptr<eyeware::beam_eye_tracker::API> api;
+    std::unique_ptr<eyeware::beam_eye_tracker::API> m_api;
+    std::unique_ptr<CustomTrackingListener> m_tracking_listener;
+    eyeware::beam_eye_tracker::TRACKING_LISTENER_HANDLE m_tracking_listener_handle{};
 };
 
 
