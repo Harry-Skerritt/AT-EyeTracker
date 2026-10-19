@@ -9,6 +9,12 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 
 add_subdirectory(third_party/SDL)
 
+# SDL TTF
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SDLTTF_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SDLTTF_VENDORED OFF)
+add_subdirectory(third_party/SDL_ttf)
+
 # DearImGUI
 file (GLOB IMGUI_SOURCES
         third_party/imgui/imgui.cpp
@@ -65,6 +71,7 @@ endif ()
 target_link_libraries(${PROJECT_NAME} PRIVATE
         beam_eye_tracker_client
         SDL3::SDL3-static
+        SDL3_ttf::SDL3_ttf
         imgui
 )
 
