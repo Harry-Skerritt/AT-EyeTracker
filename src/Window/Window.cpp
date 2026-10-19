@@ -1,0 +1,81 @@
+//
+// Created by Harry Skerritt on 19/10/2026.
+//
+
+#include "Window.h"
+
+#include <iostream>
+#include <stdexcept>
+#include <__ostream/basic_ostream.h>
+
+#include "SDL3/SDL.h"
+
+
+Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
+
+    SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    if (useOpenGL) {
+        window_flags |= SDL_WINDOW_OPENGL;
+    }
+
+    m_window = SDL_CreateWindow(title, size.x, size.y, window_flags);
+    if (!m_window) {
+        SDL_Log("Error: SDL_CreateWindow Failed: %s", SDL_GetError());
+        SDL_Quit();
+        throw std::runtime_error("Failed to create window.");
+    }
+
+    std::cout << "Window '" << title << "' created successfully." << std::endl;
+
+    if (useOpenGL) {
+        m_context = SDL_GL_CreateContext(m_window);
+        if (!m_context) {
+            SDL_Log("Error: SDL_GL_CreateContext Failed: %s", SDL_GetError());
+            SDL_DestroyWindow(m_window);
+            SDL_Quit();
+            throw std::runtime_error("Failed to create OpenGL context.");
+        }
+
+        SDL_GL_MakeCurrent(m_window, m_context);
+        SDL_GL_SetSwapInterval(1);
+        std::cout << "Window '" << title << "' OpenGL Context created successfully." << std::endl;
+
+    }
+
+    m_is_open = true;
+}
+
+SDL_WindowID Window::GetWindowID() {
+    if (m_window != nullptr) return SDL_GetWindowID(m_window);
+    return 0;
+}
+
+void Window::CloseWindow() {
+    if (!m_is_open) return;
+    m_is_open = false;
+    if (m_context) {
+        SDL_GL_DestroyContext(m_context);
+        m_context = nullptr;
+    }
+    if (m_window) {
+        SDL_DestroyWindow(m_window);
+        m_window = nullptr;
+    }
+}
+
+void Window::HandleEvent(const SDL_Event &event) {
+    SDL_WindowID target_id = 0;
+
+    // Check the event applies to a window
+    if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
+        target_id = event.window.windowID;
+
+    // Parse the event
+    if (target_id != 0 && target_id == GetWindowID()) {
+        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED || event.type == SDL_EVENT_QUIT) {
+            CloseWindow();
+        }
+    }
+}
+
+

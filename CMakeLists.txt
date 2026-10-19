@@ -31,7 +31,11 @@ target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
 # Setup Exec
 add_executable(${PROJECT_NAME}
-        main.cpp
+        src/main.cpp
+        src/Window/Window.h
+        src/Window/Window.cpp
+        src/EyeTracker/EyeTracker.h
+        src/EyeTracker/EyeTracker.cpp
 )
 
 # Beam Eye Tracking SDK
