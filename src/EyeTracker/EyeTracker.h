@@ -19,6 +19,8 @@ public:
 
     void StartTracking(bool autostart = false);
 
+    CustomTrackingListener* GetListener() const { return m_tracking_listener.get(); }
+
 private:
     std::unique_ptr<eyeware::beam_eye_tracker::API> m_api;
     std::unique_ptr<CustomTrackingListener> m_tracking_listener;

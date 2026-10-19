@@ -4,6 +4,11 @@
 
 #include "MainWindow.h"
 #include <iostream>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
+#include "imgui.h"
+#include "backends/imgui_impl_sdl3.h"
+#include "backends/imgui_impl_opengl3.h"
 
 MainWindow::MainWindow(const char *title, const Vector2Int size) : Window(title, size, true) { }
 
@@ -47,11 +52,60 @@ void MainWindow::Update() {
     }
 }
 
-void MainWindow::Render() {
+void MainWindow::Render(EyeTracker* eye_tracker) {
     Window::Render();
     if (m_is_open) {
         SDL_GL_MakeCurrent(m_window, m_context);
-        // Draw Calls
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::SetNextWindowPos(ImVec2(0, 0));
+        ImGui::SetNextWindowSize(ImVec2(m_imgui_io->DisplaySize.x, m_imgui_io->DisplaySize.y - 0));
+
+        ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar |
+                                            ImGuiWindowFlags_NoResize |
+                                            ImGuiWindowFlags_NoMove |
+                                            ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+
+        ImGui::Begin("Eye Tracker", nullptr, window_flags);
+
+        if (eye_tracker && eye_tracker->GetListener()) {
+            auto listener = eye_tracker->GetListener();
+
+            if (listener->IsReceivingData()) {
+                Vector2Int gaze = listener->GetLatestGaze();
+                std::string looking_at_str;
+
+                if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
+                    looking_at_str = "Looking at Top Left";
+                } else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
+                    looking_at_str = "Looking at Bottom Left";
+                } else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
+                    looking_at_str = "Looking at Top Right ";
+                } else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
+                    looking_at_str = "Looking at Bottom Right";
+                }
+
+                ImGui::Text(looking_at_str.c_str());
+
+            } else {
+                ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Tracking Data");
+            }
+        }
+
+
+        ImGui::End();
+        ImGui::Render();
+
+        glViewport(0, 0, (int)ImGui::GetIO().DisplaySize.x, (int)ImGui::GetIO().DisplaySize.y);
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
         SDL_GL_SwapWindow(m_window);
     }
 

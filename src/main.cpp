@@ -13,6 +13,12 @@ int main() {
         return -1;
     }
 
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+
     // Eye Tracker Init
     eyeware::beam_eye_tracker::ViewportGeometry initial_viewport;
     initial_viewport.point_00 = eyeware::beam_eye_tracker::Point(0, 0);
@@ -42,7 +48,7 @@ int main() {
         }
 
         main_window->Update();
-        main_window->Render();
+        main_window->Render(beam_api);
     }
 
 

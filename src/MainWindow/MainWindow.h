@@ -7,6 +7,8 @@
 #include "../Window/Window.h"
 #include <memory>
 
+#include "../EyeTracker/EyeTracker.h"
+
 
 class MainWindow : public Window {
 public:
@@ -15,7 +17,7 @@ public:
 
     void HandleEvent(const SDL_Event &event) override;
     void Update() override;
-    void Render() override;
+    void Render(EyeTracker* eye_tracker);
 
     bool HasOpenSubWindow() const;
 
