@@ -17,10 +17,10 @@ int main() {
     eyeware::beam_eye_tracker::ViewportGeometry initial_viewport;
     initial_viewport.point_00 = eyeware::beam_eye_tracker::Point(0, 0);
     initial_viewport.point_11 = eyeware::beam_eye_tracker::Point(1920, 1080);
-    auto *beam_api = new EyeTracker("MyImmersiveGame", initial_viewport);
+    auto *beam_api = new EyeTracker("Advanced Technology Eye Tracker", initial_viewport);
 
     try {
-        beam_api->StartTracking(false);
+        beam_api->StartTracking(true);
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
     }
@@ -44,6 +44,7 @@ int main() {
         main_window->Update();
         main_window->Render();
     }
+
 
     delete beam_api;
     SDL_Quit();
