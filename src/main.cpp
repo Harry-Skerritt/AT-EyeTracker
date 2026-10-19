@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include "EyeTracker/EyeTracker.h"
+#include "MainWindow/MainWindow.h"
 #include "Window/Window.h"
 
 int main() {
@@ -20,22 +21,16 @@ int main() {
         ver.major, ver.minor, ver.patch, ver.build);
 
     // Window Init
-    auto main_window = std::make_unique<Window>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720}, true);
-    //auto second_window = std::make_unique<Window>("ATET - Secondary Window", Vector2Int{800, 600}, false);
+    auto main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720});
 
-    while (main_window->WindowIsOpen() /*|| second_window->WindowIsOpen()*/) {
+    while (main_window->WindowIsOpen()) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                if (main_window->WindowIsOpen()) main_window->CloseWindow();
-                //if (second_window->WindowIsOpen()) second_window->CloseWindow();
-            }
-
             main_window->HandleEvent(event);
-            //second_window->HandleEvent(event);
         }
 
-        // Render / update goes here
+        main_window->Update();
+        main_window->Render();
     }
 
     SDL_Quit();

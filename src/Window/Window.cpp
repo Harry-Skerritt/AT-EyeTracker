@@ -25,6 +25,7 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
         throw std::runtime_error("Failed to create window.");
     }
 
+    m_title = title;
     std::cout << "Window '" << title << "' created successfully." << std::endl;
 
     if (useOpenGL) {
@@ -69,6 +70,8 @@ void Window::HandleEvent(const SDL_Event &event) {
     // Check the event applies to a window
     if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
         target_id = event.window.windowID;
+    else if (event.type == SDL_EVENT_KEY_DOWN)
+        target_id = event.window.windowID;
 
     // Parse the event
     if (target_id != 0 && target_id == GetWindowID()) {
@@ -77,5 +80,16 @@ void Window::HandleEvent(const SDL_Event &event) {
         }
     }
 }
+
+void Window::Update() {
+    if (m_window == nullptr) return;
+    SDL_UpdateWindowSurface(m_window);
+}
+
+void Window::Render() {
+    if (m_window == nullptr) return;
+}
+
+
 
 

@@ -13,18 +13,22 @@
 class Window {
 public:
     Window(const char* title, Vector2Int size, bool useOpenGL = false);
-    ~Window() = default;
+    virtual ~Window() = default;
 
     bool WindowIsOpen() const { return m_is_open; }
     void CloseWindow();
     SDL_WindowID GetWindowID();
 
-    void HandleEvent(const SDL_Event& event);
+    virtual void HandleEvent(const SDL_Event& event);
+
+    virtual void Update();
+    virtual void Render();
 
     SDL_Window* GetSDLWindow() const { return m_window; }
     SDL_GLContext GetGLContext() const { return m_context; }
 
-private:
+protected:
+    const char* m_title;
     SDL_Window* m_window = nullptr;
     SDL_GLContext m_context = nullptr;
     bool m_is_open = false;

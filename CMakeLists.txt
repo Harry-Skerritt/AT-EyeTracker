@@ -34,6 +34,8 @@ add_executable(${PROJECT_NAME}
         src/main.cpp
         src/Window/Window.h
         src/Window/Window.cpp
+        src/MainWindow/MainWindow.h
+        src/MainWindow/MainWindow.cpp
         src/EyeTracker/EyeTracker.h
         src/EyeTracker/EyeTracker.cpp
 )
