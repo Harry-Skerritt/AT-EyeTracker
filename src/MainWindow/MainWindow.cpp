@@ -10,7 +10,9 @@
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_opengl3.h"
 
-MainWindow::MainWindow(const char *title, const Vector2Int size) : Window(title, size, true) { }
+MainWindow::MainWindow(const char *title, const Vector2Int size) : Window(title, size, true) {
+    m_curr_background_colour = m_default_background_colour;
+}
 
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
@@ -74,6 +76,7 @@ void MainWindow::Render(EyeTracker* eye_tracker) {
                                             ImGuiWindowFlags_NoBringToFrontOnFocus;
 
 
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, m_curr_background_colour);
         ImGui::Begin("Eye Tracker", nullptr, window_flags);
 
         if (eye_tracker && eye_tracker->GetListener()) {
@@ -85,16 +88,32 @@ void MainWindow::Render(EyeTracker* eye_tracker) {
 
                 if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
                     looking_at_str = "Looking at Top Left";
-                } else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
+                    m_curr_background_colour = m_top_left_colour;
+                }
+                else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
                     looking_at_str = "Looking at Bottom Left";
-                } else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
+                    m_curr_background_colour = m_btm_left_colour;
+                }
+                else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
                     looking_at_str = "Looking at Top Right ";
-                } else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
+                    m_curr_background_colour = m_top_right_colour;
+                }
+                else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
                     looking_at_str = "Looking at Bottom Right";
+                    m_curr_background_colour = m_btm_right_colour;
                 }
 
-                ImGui::Text(looking_at_str.c_str());
+                ImGui::PushFont(m_maple_sans);
 
+                // Centre Text
+                ImVec2 windowSize = ImGui::GetWindowSize();
+                ImVec2 textSize = ImGui::CalcTextSize(looking_at_str.c_str());
+                float posX = (windowSize.x - textSize.x) * 0.5f;
+                float posY = (windowSize.y - textSize.y) * 0.5f;
+                ImGui::SetCursorPos(ImVec2(posX, posY));
+                ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", looking_at_str.c_str());
+
+                ImGui::PopFont();
             } else {
                 ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Tracking Data");
             }
@@ -102,6 +121,7 @@ void MainWindow::Render(EyeTracker* eye_tracker) {
 
 
         ImGui::End();
+        ImGui::PopStyleColor();
         ImGui::Render();
 
         glViewport(0, 0, (int)ImGui::GetIO().DisplaySize.x, (int)ImGui::GetIO().DisplaySize.y);

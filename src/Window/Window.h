@@ -36,6 +36,8 @@ protected:
     ImGuiIO* m_imgui_io = nullptr;
     bool m_is_open = false;
 
+    ImFont* m_maple_sans;
+
 };
 
 

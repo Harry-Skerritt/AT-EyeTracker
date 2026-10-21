@@ -64,6 +64,10 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
 
         ImGui::StyleColorsDark();
 
+        // Load Custom Font Todo: Move this
+        m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF("assets/maple-mono.ttf", 60.0f, NULL, m_imgui_io->Fonts->GetGlyphRangesDefault());
+        IM_ASSERT(m_maple_sans != NULL);
+
         ImGui_ImplSDL3_InitForOpenGL(m_window, m_context);
         ImGui_ImplOpenGL3_Init("#version 330");
     }

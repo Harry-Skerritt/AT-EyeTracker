@@ -24,6 +24,15 @@ public:
 private:
     std::unique_ptr<Window> m_second_window = nullptr;
 
+    // Debug Window Colours
+    ImVec4 m_curr_background_colour;
+    ImVec4 m_default_background_colour = ImVec4(0.42, 0.42, 0.42, 1.0);
+
+    ImVec4 m_top_left_colour = ImVec4(1.0, 0.0, 0.5, 1.0);
+    ImVec4 m_top_right_colour = ImVec4(0.5, 0.9, 0.07, 1.0);
+    ImVec4 m_btm_left_colour = ImVec4(0.9, 0.6, 0.07, 1.0);
+    ImVec4 m_btm_right_colour = ImVec4(0.07, 0.7, 0.9, 1.0);
+
 };
 
 
