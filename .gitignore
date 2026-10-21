@@ -657,3 +657,4 @@ FodyWeavers.xsd
 # End of https://www.toptal.com/developers/gitignore/api/clion,c++,jetbrains,cmake,visualstudio,visualstudiocode
 
 .idea
+!/third_party/beam_eye_tracker_sdk-2.2.0/**
