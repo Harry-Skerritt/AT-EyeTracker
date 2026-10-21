@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdlib>
 #include <eyeware/beam_eye_tracker.h>
 #include <SDL3/SDL.h>
 
@@ -7,10 +8,10 @@
 #include "Window/Window.h"
 
 int main() {
-    // SDL
+    // SDL Init
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Error: SDL_Init Failed: %s", SDL_GetError());
-        return -1;
+        std::exit(EXIT_FAILURE);
     }
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -29,6 +30,7 @@ int main() {
         beam_api->StartTracking(true);
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
+        std::exit(EXIT_FAILURE);
     }
 
     auto ver = beam_api->GetAPI()->get_version();
@@ -37,7 +39,13 @@ int main() {
 
 
     // Window Init
-    auto main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720});
+    std::unique_ptr<MainWindow> main_window;
+    try {
+        main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720});
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
 
 
     // Main App Loop
@@ -54,5 +62,5 @@ int main() {
 
     delete beam_api;
     SDL_Quit();
-    return 0;
+    return EXIT_SUCCESS;
 }

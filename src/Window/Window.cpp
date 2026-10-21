@@ -26,6 +26,7 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
     std::cout << "Window '" << title << "' created successfully." << std::endl;
 
     if (useOpenGL) {
+        // OpenGL Context Setup
         m_context = SDL_GL_CreateContext(m_window);
         if (!m_context) {
             SDL_Log("Error: SDL_GL_CreateContext Failed: %s", SDL_GetError());
@@ -38,8 +39,13 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
         SDL_GL_SetSwapInterval(1);
         std::cout << "Window '" << title << "' OpenGL Context created successfully." << std::endl;
 
+        // ImGui Setup
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
+        if (ImGui::GetCurrentContext() == nullptr) {
+            throw std::runtime_error("Failed to create ImGui context.");
+        }
+
         m_imgui_io = &ImGui::GetIO();
         (void)m_imgui_io;
         m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
@@ -77,15 +83,17 @@ void Window::CloseWindow() {
 }
 
 void Window::HandleEvent(const SDL_Event &event) {
-    ImGui_ImplSDL3_ProcessEvent(&event);
+    if (m_context != nullptr) ImGui_ImplSDL3_ProcessEvent(&event);
 
     SDL_WindowID target_id = 0;
 
     // Check the event applies to a window
-    if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
+    if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
         target_id = event.window.windowID;
-    else if (event.type == SDL_EVENT_KEY_DOWN)
+    }
+    else if (event.type == SDL_EVENT_KEY_DOWN) {
         target_id = event.window.windowID;
+    }
 
     // Parse the event
     if (target_id != 0 && target_id == GetWindowID()) {

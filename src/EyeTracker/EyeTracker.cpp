@@ -5,7 +5,6 @@
 #include "EyeTracker.h"
 
 #include <iostream>
-#include <__ostream/basic_ostream.h>
 
 EyeTracker::EyeTracker(const char *name, eyeware::beam_eye_tracker::ViewportGeometry viewport_geometry) {
     try {

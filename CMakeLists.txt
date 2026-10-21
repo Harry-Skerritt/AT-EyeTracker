@@ -68,10 +68,17 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         imgui
 )
 
+# Beam SDK Lib Linking
 if (APPLE)
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/third_party/beam_eye_tracker_sdk-2.2.0/lib/macos/libbeam_eye_tracker_client.dylib"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>
+    )
+elseif (WIN32)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/beam_eye_tracker_sdk-2.2.0/bin/win64/beam_eye_tracker_client.dll"
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
     )
 endif()

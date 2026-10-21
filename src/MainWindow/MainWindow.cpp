@@ -30,7 +30,11 @@ void MainWindow::HandleEvent(const SDL_Event &event) {
             // This will eventually be the overlay
             if (!m_second_window || !m_second_window->WindowIsOpen()) {
                 std::cout << "Opening second window..." << std::endl;
-                m_second_window = std::make_unique<Window>("ATET - Overlay Window", Vector2Int{800, 600}, false);
+                try {
+                    m_second_window = std::make_unique<Window>("ATET - Overlay Window", Vector2Int{800, 600}, false);
+                } catch (std::exception &e) {
+                    std::cout << e.what() << std::endl;
+                }
             }
         }
     }
