@@ -9,6 +9,12 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 
 add_subdirectory(third_party/SDL)
 
+# SDL Image
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_VENDORED OFF)
+add_subdirectory(third_party/SDL_Image)
+
 # DearImGUI
 file (GLOB IMGUI_SOURCES
         third_party/imgui/imgui.cpp
@@ -65,6 +71,7 @@ endif ()
 target_link_libraries(${PROJECT_NAME} PRIVATE
         beam_eye_tracker_client
         SDL3::SDL3-static
+        SDL3_image::SDL3_image
         imgui
 )
 
@@ -89,4 +96,7 @@ if (WIN32)
 elseif (APPLE)
     target_link_libraries(${PROJECT_NAME} PRIVATE "-framework OpenGL")
 endif()
+
+# Copy Assets Folder
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 

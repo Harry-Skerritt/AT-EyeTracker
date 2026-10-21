@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <SDL3_image/SDL_image.h>
 
 
 Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
@@ -23,10 +24,21 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
     }
 
     m_title = title;
+
+    // Icon
+    SDL_Surface* icon_surface = IMG_Load("assets/icon.png");
+    if (icon_surface) {
+        SDL_SetWindowIcon(m_window, icon_surface);
+        SDL_DestroySurface(icon_surface);
+    } else {
+        SDL_Log("Warning: Failed to set window icon: %s", SDL_GetError());
+    }
+
+
     std::cout << "Window '" << title << "' created successfully." << std::endl;
 
+    // OpenGL Context Setup
     if (useOpenGL) {
-        // OpenGL Context Setup
         m_context = SDL_GL_CreateContext(m_window);
         if (!m_context) {
             SDL_Log("Error: SDL_GL_CreateContext Failed: %s", SDL_GetError());
