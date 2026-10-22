@@ -36,7 +36,7 @@ target_include_directories(imgui PUBLIC
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
 # Setup Exec
-add_executable(${PROJECT_NAME}
+set(SOURCES
         src/main.cpp
         src/Window/Window.h
         src/Window/Window.cpp
@@ -47,6 +47,15 @@ add_executable(${PROJECT_NAME}
         src/CustomTrackingListener/CustomTrackingListener.h
         src/CustomTrackingListener/CustomTrackingListener.cpp
 )
+
+if (WIN32)
+    list(APPEND SOURCES src/VirtualKeyboard/VirtualKeyboard_win.cpp)
+elseif (APPLE)
+    list(APPEND SOURCES src/VirtualKeyboard/VirtualKeyboard_mac.cpp)
+    find_library(CORE_GRAPHICS CoreGraphics)
+endif ()
+
+add_executable(${PROJECT_NAME} ${SOURCES})
 
 # Beam Eye Tracking SDK
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -96,6 +105,12 @@ if (WIN32)
 elseif (APPLE)
     target_link_libraries(${PROJECT_NAME} PRIVATE "-framework OpenGL")
 endif()
+
+
+# Input Library Linking
+if (APPLE)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${CORE_GRAPHICS})
+endif ()
 
 # Copy Assets Folder
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_DIR})

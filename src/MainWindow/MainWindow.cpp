@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
 #include "imgui.h"
+#include "../VirtualKeyboard/VirtualKeyboard.h"
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_opengl3.h"
 
@@ -89,18 +90,22 @@ void MainWindow::Render(EyeTracker* eye_tracker) {
                 if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
                     looking_at_str = "Looking at Top Left";
                     m_curr_background_colour = m_top_left_colour;
+                    VirtualKeyboard::TypeCharacter('1');
                 }
                 else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
                     looking_at_str = "Looking at Bottom Left";
                     m_curr_background_colour = m_btm_left_colour;
+                    VirtualKeyboard::TypeCharacter('2');
                 }
                 else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
                     looking_at_str = "Looking at Top Right ";
                     m_curr_background_colour = m_top_right_colour;
+                    VirtualKeyboard::TypeCharacter('3');
                 }
                 else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
                     looking_at_str = "Looking at Bottom Right";
                     m_curr_background_colour = m_btm_right_colour;
+                    VirtualKeyboard::TypeCharacter('4');
                 }
 
                 ImGui::PushFont(m_maple_sans);
