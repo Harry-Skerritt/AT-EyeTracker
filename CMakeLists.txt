@@ -100,3 +100,7 @@ endif()
 # Copy Assets Folder
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
+# Change Output Name
+set_target_properties(AT_EyeTracker PROPERTIES
+        OUTPUT_NAME "Advanced Technologies Eye Tracker"
+)

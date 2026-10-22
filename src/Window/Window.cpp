@@ -26,7 +26,12 @@ Window::Window(const char *title, const Vector2Int size, const bool useOpenGL) {
     m_title = title;
 
     // Icon
+#if defined(__APPLE__)
+    SDL_Surface* icon_surface = IMG_Load("assets/mac-icon.png");
+#else
     SDL_Surface* icon_surface = IMG_Load("assets/icon.png");
+#endif
+
     if (icon_surface) {
         SDL_SetWindowIcon(m_window, icon_surface);
         SDL_DestroySurface(icon_surface);
