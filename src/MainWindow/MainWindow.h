@@ -9,6 +9,13 @@
 
 #include "../EyeTracker/EyeTracker.h"
 
+// TEMP
+enum class LookingAt {
+    TOP_LEFT,
+    TOP_RIGHT,
+    BOTTOM_LEFT,
+    BOTTOM_RIGHT,
+};
 
 class MainWindow : public Window {
 public:
@@ -23,6 +30,9 @@ public:
 
 private:
     std::unique_ptr<Window> m_second_window = nullptr;
+
+    LookingAt m_curr_looking_at;
+    std::string m_looking_at_str;
 
     // Debug Window Colours
     ImVec4 m_curr_background_colour;

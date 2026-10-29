@@ -48,7 +48,6 @@ void MainWindow::HandleEvent(const SDL_Event &event) {
 void MainWindow::Update() {
     Window::Update();
 
-
     // Second Window
     if (m_second_window && m_second_window->WindowIsOpen()) {
         m_second_window->Update();
@@ -57,6 +56,8 @@ void MainWindow::Update() {
     if (m_second_window && !m_second_window->WindowIsOpen()) {
         m_second_window.reset();
     }
+
+
 }
 
 void MainWindow::Render(EyeTracker* eye_tracker) {
@@ -85,38 +86,53 @@ void MainWindow::Render(EyeTracker* eye_tracker) {
 
             if (listener->IsReceivingData()) {
                 Vector2Int gaze = listener->GetLatestGaze();
-                std::string looking_at_str;
 
                 if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
-                    looking_at_str = "Looking at Top Left";
-                    m_curr_background_colour = m_top_left_colour;
-                    VirtualKeyboard::TypeCharacter('1');
+                    if (m_curr_looking_at != LookingAt::TOP_LEFT) {
+                        m_curr_looking_at = LookingAt::TOP_LEFT;
+
+                        m_looking_at_str = "Looking at Top Left";
+                        m_curr_background_colour = m_top_left_colour;
+                        VirtualKeyboard::TypeCharacter('1');
+                    }
                 }
                 else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
-                    looking_at_str = "Looking at Bottom Left";
-                    m_curr_background_colour = m_btm_left_colour;
-                    VirtualKeyboard::TypeCharacter('2');
+                    if (m_curr_looking_at != LookingAt::BOTTOM_LEFT) {
+                        m_curr_looking_at = LookingAt::BOTTOM_LEFT;
+
+                        m_looking_at_str = "Looking at Bottom Left";
+                        m_curr_background_colour = m_btm_left_colour;
+                        VirtualKeyboard::TypeCharacter('2');
+                    }
                 }
                 else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
-                    looking_at_str = "Looking at Top Right ";
-                    m_curr_background_colour = m_top_right_colour;
-                    VirtualKeyboard::TypeCharacter('3');
+                    if (m_curr_looking_at != LookingAt::TOP_RIGHT) {
+                        m_curr_looking_at = LookingAt::TOP_RIGHT;
+
+                        m_looking_at_str = "Looking at Top Right ";
+                        m_curr_background_colour = m_top_right_colour;
+                        VirtualKeyboard::TypeCharacter('3');
+                    }
                 }
                 else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
-                    looking_at_str = "Looking at Bottom Right";
-                    m_curr_background_colour = m_btm_right_colour;
-                    VirtualKeyboard::TypeCharacter('4');
+                    if (m_curr_looking_at != LookingAt::BOTTOM_RIGHT) {
+                        m_curr_looking_at = LookingAt::BOTTOM_RIGHT;
+
+                        m_looking_at_str = "Looking at Bottom Right";
+                        m_curr_background_colour = m_btm_right_colour;
+                        VirtualKeyboard::TypeCharacter('4');
+                    }
                 }
 
                 ImGui::PushFont(m_maple_sans);
 
                 // Centre Text
                 ImVec2 windowSize = ImGui::GetWindowSize();
-                ImVec2 textSize = ImGui::CalcTextSize(looking_at_str.c_str());
+                ImVec2 textSize = ImGui::CalcTextSize(m_looking_at_str.c_str());
                 float posX = (windowSize.x - textSize.x) * 0.5f;
                 float posY = (windowSize.y - textSize.y) * 0.5f;
                 ImGui::SetCursorPos(ImVec2(posX, posY));
-                ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", looking_at_str.c_str());
+                ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", m_looking_at_str.c_str());
 
                 ImGui::PopFont();
             } else {

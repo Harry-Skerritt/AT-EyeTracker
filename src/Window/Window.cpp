@@ -89,6 +89,7 @@ SDL_WindowID Window::GetWindowID() {
 void Window::CloseWindow() {
     if (!m_is_open) return;
     m_is_open = false;
+
     if (m_context) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplSDL3_Shutdown();
