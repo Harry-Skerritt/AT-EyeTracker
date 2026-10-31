@@ -42,6 +42,8 @@ set(SOURCES
         src/Window/Window.cpp
         src/MainWindow/MainWindow.h
         src/MainWindow/MainWindow.cpp
+        src/ToolWindow/ToolWindow.h
+        src/ToolWindow/ToolWindow.cpp
         src/EyeTracker/EyeTracker.h
         src/EyeTracker/EyeTracker.cpp
         src/CustomTrackingListener/CustomTrackingListener.h

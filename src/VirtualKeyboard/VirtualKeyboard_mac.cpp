@@ -2,18 +2,37 @@
 // Created by Harry Skerritt on 22/10/2026.
 //
 
+#if defined(__APPLE__)
 #include <iostream>
-
 #include "VirtualKeyboard.h"
 #include <CoreGraphics/CoreGraphics.h>
+
+
+void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
+    const char* key_name = SDL_GetKeyName(keycode);
+
+    if (key_name != nullptr && key_name[0] != '\0' && key_name[1] == '\0') {
+        TypeCharacter(key_name[0]);
+    } else {
+        // Todo: Handle Special Keys
+        if (keycode == SDLK_SPACE) {
+            TypeCharacter(' ');
+        }
+        else if (keycode == SDLK_RETURN) {
+            TypeCharacter('\n');
+        }
+    }
+}
+
 
 void VirtualKeyboard::TypeCharacter(char character) {
     // Create the event source
     CGEventSourceRef source_ref = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
 
     // Get character & length
-    const UniChar uni_char = static_cast<unsigned char>(character);
-    const auto uni_char_count = static_cast<UniCharCount>(uni_char);
+    const UniChar uni_char = static_cast<UniChar>(character);
+    const auto uni_char_count = 1; //static_cast<UniCharCount>(uni_char);
+
 
     // Create Keyboard Events
     CGEventRef key_down_event = CGEventCreateKeyboardEvent(source_ref, 0, true);
@@ -35,3 +54,4 @@ void VirtualKeyboard::TypeCharacter(char character) {
 
 
 
+#endif

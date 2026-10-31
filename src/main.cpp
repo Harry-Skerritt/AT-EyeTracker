@@ -40,8 +40,9 @@ int main() {
 
     // Window Init
     std::unique_ptr<MainWindow> main_window;
+    SharedState shared_state;
     try {
-        main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720});
+        main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720}, &shared_state, beam_api);
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
         std::exit(EXIT_FAILURE);
@@ -56,7 +57,7 @@ int main() {
         }
 
         main_window->Update();
-        main_window->Render(beam_api);
+        main_window->Render();
     }
 
 

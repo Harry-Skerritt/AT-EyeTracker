@@ -6,15 +6,22 @@
 #define WINDOW_H
 
 #include "../types.h"
+
+#include <iostream>
+#include <stdexcept>
+
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3/SDL_opengl.h>
+
 #include "imgui.h"
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_opengl3.h"
-#include "SDL3/SDL.h"
 
 
 class Window {
 public:
-    Window(const char* title, Vector2Int size, bool useOpenGL = false);
+    Window(const char* title, Vector2Int size, bool use_open_gl = false, bool is_sub_window = false);
     virtual ~Window() = default;
 
     bool WindowIsOpen() const { return m_is_open; }
@@ -24,7 +31,9 @@ public:
     virtual void HandleEvent(const SDL_Event& event);
 
     virtual void Update();
-    virtual void Render();
+    virtual void DrawUI();
+
+    void Render();
 
     [[nodiscard]] SDL_Window* GetSDLWindow() const { return m_window; }
     [[nodiscard]] SDL_GLContext GetGLContext() const { return m_context; }
@@ -33,8 +42,12 @@ protected:
     const char* m_title;
     SDL_Window* m_window = nullptr;
     SDL_GLContext m_context = nullptr;
+
     ImGuiIO* m_imgui_io = nullptr;
+    ImGuiContext* m_imgui_context = nullptr;
+
     bool m_is_open = false;
+    bool m_is_sub_window = false;
 
     ImFont* m_maple_sans;
 

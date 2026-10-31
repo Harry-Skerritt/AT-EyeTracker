@@ -2,9 +2,26 @@
 // Created by Harry Skerritt on 22/10/2026.
 //
 
+#if defined(_WIN32)
 #include "VirtualKeyboard.h"
 #include <windows.h>
 #include <iostream>
+
+void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
+    const char* key_name = SDL_GetKeyName(keycode);
+
+    if (key_name != nullptr && key_name[0] != '\0' && key_name[1] != '\0') {
+        TypeCharacter(key_name[0]);
+    } else {
+        // Todo: Handle Special Keys
+        if (keycode == SDLK_SPACE) {
+            TypeCharacter(' ');
+        }
+        else if (keycode == SDLK_RETURN) {
+            TypeCharacter('\n');
+        }
+    }
+}
 
 void VirtualKeyboard::TypeCharacter(char character) {
     INPUT inputs[2] = {};
@@ -20,3 +37,4 @@ void VirtualKeyboard::TypeCharacter(char character) {
     UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
     if (uSent != ARRAYSIZE(inputs)) std::cout << "SendInput failed" << std::endl;
 }
+#endif

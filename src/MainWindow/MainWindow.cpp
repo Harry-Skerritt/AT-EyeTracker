@@ -7,11 +7,15 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
 #include "imgui.h"
-#include "../VirtualKeyboard/VirtualKeyboard.h"
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_opengl3.h"
 
-MainWindow::MainWindow(const char *title, const Vector2Int size) : Window(title, size, true) {
+#include "../VirtualKeyboard/VirtualKeyboard.h"
+
+
+MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker)
+    : Window(title, size, true), m_shared_state(shared_state), m_eye_tracker(eye_tracker)
+{
     m_curr_background_colour = m_default_background_colour;
 }
 
@@ -29,12 +33,12 @@ void MainWindow::HandleEvent(const SDL_Event &event) {
         }
     }
     if (event.type == SDL_EVENT_KEY_DOWN) {
-        if (event.key.key == SDLK_SPACE) {
+        if (event.key.key == SDLK_T) {
             // This will eventually be the overlay
             if (!m_second_window || !m_second_window->WindowIsOpen()) {
                 std::cout << "Opening second window..." << std::endl;
                 try {
-                    m_second_window = std::make_unique<Window>("ATET - Overlay Window", Vector2Int{800, 600}, false);
+                    m_second_window = std::make_unique<ToolWindow>("ATET - Tool Window", Vector2Int{1280, 720}, m_shared_state);
                 } catch (std::exception &e) {
                     std::cout << e.what() << std::endl;
                 }
@@ -51,6 +55,7 @@ void MainWindow::Update() {
     // Second Window
     if (m_second_window && m_second_window->WindowIsOpen()) {
         m_second_window->Update();
+        m_second_window->Render();
     }
 
     if (m_second_window && !m_second_window->WindowIsOpen()) {
@@ -60,105 +65,82 @@ void MainWindow::Update() {
 
 }
 
-void MainWindow::Render(EyeTracker* eye_tracker) {
-    Window::Render();
-    if (m_is_open) {
-        SDL_GL_MakeCurrent(m_window, m_context);
+void MainWindow::DrawUI() {
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(ImVec2(m_imgui_io->DisplaySize.x, m_imgui_io->DisplaySize.y - 0));
 
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplSDL3_NewFrame();
-        ImGui::NewFrame();
-
-        ImGui::SetNextWindowPos(ImVec2(0, 0));
-        ImGui::SetNextWindowSize(ImVec2(m_imgui_io->DisplaySize.x, m_imgui_io->DisplaySize.y - 0));
-
-        ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar |
-                                            ImGuiWindowFlags_NoResize |
-                                            ImGuiWindowFlags_NoMove |
-                                            ImGuiWindowFlags_NoBringToFrontOnFocus;
+    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar |
+        ImGuiWindowFlags_NoResize |
+        ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoBringToFrontOnFocus;
 
 
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, m_curr_background_colour);
-        ImGui::Begin("Eye Tracker", nullptr, window_flags);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, m_curr_background_colour);
+    ImGui::Begin("Eye Tracker", nullptr, window_flags);
 
-        if (eye_tracker && eye_tracker->GetListener()) {
-            auto listener = eye_tracker->GetListener();
+    if (m_eye_tracker && m_eye_tracker->GetListener() && !m_shared_state->tool_window_open) {
+        auto listener = m_eye_tracker->GetListener();
 
-            if (listener->IsReceivingData()) {
-                Vector2Int gaze = listener->GetLatestGaze();
+        if (listener->IsReceivingData()) {
+            Vector2Int gaze = listener->GetLatestGaze();
 
-                if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
-                    if (m_curr_looking_at != LookingAt::TOP_LEFT) {
-                        m_curr_looking_at = LookingAt::TOP_LEFT;
+            if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
+                if (m_curr_looking_at != LookingAt::TOP_LEFT) {
+                    m_curr_looking_at = LookingAt::TOP_LEFT;
 
-                        m_looking_at_str = "Looking at Top Left";
-                        m_curr_background_colour = m_top_left_colour;
-                        VirtualKeyboard::TypeCharacter('1');
-                    }
+                    m_looking_at_str = "Looking at Top Left";
+                    m_curr_background_colour = m_top_left_colour;
+                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_tl);
                 }
-                else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
-                    if (m_curr_looking_at != LookingAt::BOTTOM_LEFT) {
-                        m_curr_looking_at = LookingAt::BOTTOM_LEFT;
-
-                        m_looking_at_str = "Looking at Bottom Left";
-                        m_curr_background_colour = m_btm_left_colour;
-                        VirtualKeyboard::TypeCharacter('2');
-                    }
-                }
-                else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
-                    if (m_curr_looking_at != LookingAt::TOP_RIGHT) {
-                        m_curr_looking_at = LookingAt::TOP_RIGHT;
-
-                        m_looking_at_str = "Looking at Top Right ";
-                        m_curr_background_colour = m_top_right_colour;
-                        VirtualKeyboard::TypeCharacter('3');
-                    }
-                }
-                else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
-                    if (m_curr_looking_at != LookingAt::BOTTOM_RIGHT) {
-                        m_curr_looking_at = LookingAt::BOTTOM_RIGHT;
-
-                        m_looking_at_str = "Looking at Bottom Right";
-                        m_curr_background_colour = m_btm_right_colour;
-                        VirtualKeyboard::TypeCharacter('4');
-                    }
-                }
-
-                ImGui::PushFont(m_maple_sans);
-
-                // Centre Text
-                ImVec2 windowSize = ImGui::GetWindowSize();
-                ImVec2 textSize = ImGui::CalcTextSize(m_looking_at_str.c_str());
-                float posX = (windowSize.x - textSize.x) * 0.5f;
-                float posY = (windowSize.y - textSize.y) * 0.5f;
-                ImGui::SetCursorPos(ImVec2(posX, posY));
-                ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", m_looking_at_str.c_str());
-
-                ImGui::PopFont();
-            } else {
-                ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Tracking Data");
             }
+            else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
+                if (m_curr_looking_at != LookingAt::BOTTOM_LEFT) {
+                    m_curr_looking_at = LookingAt::BOTTOM_LEFT;
+
+                    m_looking_at_str = "Looking at Bottom Left";
+                    m_curr_background_colour = m_btm_left_colour;
+                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_bl);
+                }
+            }
+            else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
+                if (m_curr_looking_at != LookingAt::TOP_RIGHT) {
+                    m_curr_looking_at = LookingAt::TOP_RIGHT;
+
+                    m_looking_at_str = "Looking at Top Right ";
+                    m_curr_background_colour = m_top_right_colour;
+                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_tr);
+                }
+            }
+            else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
+                if (m_curr_looking_at != LookingAt::BOTTOM_RIGHT) {
+                    m_curr_looking_at = LookingAt::BOTTOM_RIGHT;
+
+                    m_looking_at_str = "Looking at Bottom Right";
+                    m_curr_background_colour = m_btm_right_colour;
+                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_br);
+                }
+            }
+
+            ImGui::PushFont(m_maple_sans);
+
+            // Centre Text
+            ImVec2 windowSize = ImGui::GetWindowSize();
+            ImVec2 textSize = ImGui::CalcTextSize(m_looking_at_str.c_str());
+            float posX = (windowSize.x - textSize.x) * 0.5f;
+            float posY = (windowSize.y - textSize.y) * 0.5f;
+            ImGui::SetCursorPos(ImVec2(posX, posY));
+            ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", m_looking_at_str.c_str());
+
+            ImGui::PopFont();
+        } else {
+            m_curr_looking_at = LookingAt::NONE;
+            ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Tracking Data");
         }
-
-
-        ImGui::End();
-        ImGui::PopStyleColor();
-        ImGui::Render();
-
-        glViewport(0, 0, (int)ImGui::GetIO().DisplaySize.x, (int)ImGui::GetIO().DisplaySize.y);
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
-        SDL_GL_SwapWindow(m_window);
     }
 
 
-    // Second Window
-    if (m_second_window && m_second_window->WindowIsOpen()) {
-        m_second_window->Render();
-    }
+    ImGui::End();
+    ImGui::PopStyleColor();
 }
 
 bool MainWindow::HasOpenSubWindow() const {

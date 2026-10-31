@@ -8,9 +8,11 @@
 #include <memory>
 
 #include "../EyeTracker/EyeTracker.h"
+#include "../ToolWindow/ToolWindow.h"
 
 // TEMP
 enum class LookingAt {
+    NONE,
     TOP_LEFT,
     TOP_RIGHT,
     BOTTOM_LEFT,
@@ -19,19 +21,23 @@ enum class LookingAt {
 
 class MainWindow : public Window {
 public:
-    MainWindow(const char* title, Vector2Int size);
+    MainWindow(const char* title, Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker);
     ~MainWindow() override = default;
 
     void HandleEvent(const SDL_Event &event) override;
     void Update() override;
-    void Render(EyeTracker* eye_tracker);
 
     bool HasOpenSubWindow() const;
 
-private:
-    std::unique_ptr<Window> m_second_window = nullptr;
+protected:
+    void DrawUI() override;
 
-    LookingAt m_curr_looking_at;
+private:
+    SharedState* m_shared_state;
+    std::unique_ptr<ToolWindow> m_second_window = nullptr;
+    EyeTracker* m_eye_tracker = nullptr;
+
+    LookingAt m_curr_looking_at = LookingAt::NONE;
     std::string m_looking_at_str;
 
     // Debug Window Colours
