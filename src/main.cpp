@@ -5,6 +5,7 @@
 
 #include "EyeTracker/EyeTracker.h"
 #include "MainWindow/MainWindow.h"
+#include "OverlayWindow/OverlayWindow.h"
 #include "Window/Window.h"
 
 int main() {
@@ -38,9 +39,20 @@ int main() {
         ver.major, ver.minor, ver.patch, ver.build);
 
 
-    // Window Init
-    std::unique_ptr<MainWindow> main_window;
     SharedState shared_state;
+
+    // Overlay Window Init
+    std::unique_ptr<OverlayWindow> overlay_window;
+    try {
+        // Todo: Get the screen size
+        overlay_window = std::make_unique<OverlayWindow>("Advanced Technologies - Overlay", Vector2Int{1920, 1080}, &shared_state);
+    }  catch (const std::exception &e) {
+        std::cerr << e.what() << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+
+    // Main Window Init
+    std::unique_ptr<MainWindow> main_window;
     try {
         main_window = std::make_unique<MainWindow>("Advanced Technologies Eye Tracker", Vector2Int{1280, 720}, &shared_state, beam_api);
     } catch (const std::exception &e) {
@@ -50,14 +62,19 @@ int main() {
 
 
     // Main App Loop
-    while (main_window->WindowIsOpen()) {
+    while (main_window->WindowIsOpen() || overlay_window->WindowIsOpen()) {
         SDL_Event event;
+
         while (SDL_PollEvent(&event)) {
-            main_window->HandleEvent(event);
+            if (main_window->WindowIsOpen()) main_window->HandleEvent(event);
+            if (overlay_window->WindowIsOpen()) overlay_window->HandleEvent(event);
         }
 
-        main_window->Update();
-        main_window->Render();
+        if (main_window->WindowIsOpen()) main_window->Update();
+        if (overlay_window->WindowIsOpen()) overlay_window->Update();
+
+        if (main_window->WindowIsOpen()) main_window->Render();
+        if (overlay_window->WindowIsOpen()) overlay_window->Render();
     }
 
 

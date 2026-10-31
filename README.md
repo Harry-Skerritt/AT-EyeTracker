@@ -4,7 +4,7 @@ Repository for my Advanced Technologies project using 'Beam Eye Tracking'
 
 ## Requirements
 
-Requires Beam Eye Tracker >=2.6.11 to be installed, and signed in.
+Requires Beam Eye Tracker >= 2.6.11 to be installed, and signed in.
 
 ## Libraries Used
 

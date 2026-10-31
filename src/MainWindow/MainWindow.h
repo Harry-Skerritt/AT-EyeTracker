@@ -34,8 +34,9 @@ protected:
 
 private:
     SharedState* m_shared_state;
-    std::unique_ptr<ToolWindow> m_second_window = nullptr;
     EyeTracker* m_eye_tracker = nullptr;
+
+    std::unique_ptr<ToolWindow> m_tool_window = nullptr;
 
     LookingAt m_curr_looking_at = LookingAt::NONE;
     std::string m_looking_at_str;

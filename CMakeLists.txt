@@ -44,6 +44,8 @@ set(SOURCES
         src/MainWindow/MainWindow.cpp
         src/ToolWindow/ToolWindow.h
         src/ToolWindow/ToolWindow.cpp
+        src/OverlayWindow/OverlayWindow.h
+        src/OverlayWindow/OverlayWindow.cpp
         src/EyeTracker/EyeTracker.h
         src/EyeTracker/EyeTracker.cpp
         src/CustomTrackingListener/CustomTrackingListener.h
@@ -52,8 +54,10 @@ set(SOURCES
 
 if (WIN32)
     list(APPEND SOURCES src/VirtualKeyboard/VirtualKeyboard_win.cpp)
+    list(APPEND SOURCES src/OverlayWindow/OverlayWindow_win.cpp)
 elseif (APPLE)
     list(APPEND SOURCES src/VirtualKeyboard/VirtualKeyboard_mac.cpp)
+    list(APPEND SOURCES src/OverlayWindow/OverlayWindow_mac.mm)
     find_library(CORE_GRAPHICS CoreGraphics)
 endif ()
 

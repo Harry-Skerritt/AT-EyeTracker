@@ -21,7 +21,10 @@
 
 class Window {
 public:
-    Window(const char* title, Vector2Int size, bool use_open_gl = false, bool is_sub_window = false);
+    Window(const char* title, Vector2Int size,
+        bool use_open_gl = false, bool is_sub_window = false,
+        bool transparent = false);
+
     virtual ~Window() = default;
 
     bool WindowIsOpen() const { return m_is_open; }
@@ -48,6 +51,7 @@ protected:
 
     bool m_is_open = false;
     bool m_is_sub_window = false;
+    bool m_is_transparent = false;
 
     ImFont* m_maple_sans;
 

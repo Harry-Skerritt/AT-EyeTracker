@@ -22,23 +22,23 @@ MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* sh
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
 
-    if (m_second_window && m_second_window->WindowIsOpen()) {
-        m_second_window->HandleEvent(event);
+    if (m_tool_window && m_tool_window->WindowIsOpen()) {
+        m_tool_window->HandleEvent(event);
     }
     if (event.type == SDL_EVENT_QUIT) {
         CloseWindow();
 
-        if (m_second_window) {
-            m_second_window->CloseWindow();
+        if (m_tool_window) {
+            m_tool_window->CloseWindow();
         }
     }
     if (event.type == SDL_EVENT_KEY_DOWN) {
         if (event.key.key == SDLK_T) {
             // This will eventually be the overlay
-            if (!m_second_window || !m_second_window->WindowIsOpen()) {
+            if (!m_tool_window || !m_tool_window->WindowIsOpen()) {
                 std::cout << "Opening second window..." << std::endl;
                 try {
-                    m_second_window = std::make_unique<ToolWindow>("ATET - Tool Window", Vector2Int{1280, 720}, m_shared_state);
+                    m_tool_window = std::make_unique<ToolWindow>("ATET - Tool Window", Vector2Int{1280, 720}, m_shared_state);
                 } catch (std::exception &e) {
                     std::cout << e.what() << std::endl;
                 }
@@ -53,13 +53,13 @@ void MainWindow::Update() {
     Window::Update();
 
     // Second Window
-    if (m_second_window && m_second_window->WindowIsOpen()) {
-        m_second_window->Update();
-        m_second_window->Render();
+    if (m_tool_window && m_tool_window->WindowIsOpen()) {
+        m_tool_window->Update();
+        m_tool_window->Render();
     }
 
-    if (m_second_window && !m_second_window->WindowIsOpen()) {
-        m_second_window.reset();
+    if (m_tool_window && !m_tool_window->WindowIsOpen()) {
+        m_tool_window.reset();
     }
 
 
@@ -82,6 +82,12 @@ void MainWindow::DrawUI() {
         auto listener = m_eye_tracker->GetListener();
 
         if (listener->IsReceivingData()) {
+
+            // Update Tracking State
+            if (m_shared_state->is_tracking != listener->IsReceivingData()) {
+                m_shared_state->is_tracking = listener->IsReceivingData();
+            }
+
             Vector2Int gaze = listener->GetLatestGaze();
 
             if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
@@ -144,7 +150,7 @@ void MainWindow::DrawUI() {
 }
 
 bool MainWindow::HasOpenSubWindow() const {
-    return m_second_window != nullptr && m_second_window->WindowIsOpen();
+    return m_tool_window != nullptr && m_tool_window->WindowIsOpen();
 }
 
 

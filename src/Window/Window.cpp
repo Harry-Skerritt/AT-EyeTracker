@@ -4,7 +4,8 @@
 
 #include "Window.h"
 
-Window::Window(const char *title, const Vector2Int size, const bool use_open_gl, const bool is_sub_window) {
+Window::Window(const char *title, const Vector2Int size, const bool use_open_gl, const bool is_sub_window, const bool transparent) {
+    m_is_transparent = transparent;
 
     if (is_sub_window && use_open_gl) {
         SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
@@ -13,6 +14,14 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
     SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (use_open_gl) {
         window_flags |= SDL_WINDOW_OPENGL;
+    }
+
+    if (m_is_transparent) {
+        window_flags |=
+            SDL_WINDOW_TRANSPARENT |
+            SDL_WINDOW_BORDERLESS |
+            SDL_WINDOW_ALWAYS_ON_TOP |
+            SDL_WINDOW_NOT_FOCUSABLE;
     }
 
     m_window = SDL_CreateWindow(title, size.x, size.y, window_flags);
@@ -67,7 +76,11 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 
         m_imgui_io = &ImGui::GetIO();
         (void)m_imgui_io;
-        m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        if (transparent) {
+            m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoKeyboard;
+        } else {
+            m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        }
 
         ImGui::StyleColorsDark();
 
@@ -162,7 +175,13 @@ void Window::Render() {
     ImGui::Render();
 
     glViewport(0, 0, (int)m_imgui_io->DisplaySize.x, (int)m_imgui_io->DisplaySize.y);
-    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+
+    if (m_is_transparent) {
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    } else {
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    }
+
     glClear(GL_COLOR_BUFFER_BIT);
 
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
