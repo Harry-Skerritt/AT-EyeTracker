@@ -5,7 +5,7 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
-#include "../types.h"
+#include "../Tools/types.h"
 
 #include <iostream>
 #include <stdexcept>

@@ -7,7 +7,7 @@
 
 #include <mutex>
 #include <eyeware/beam_eye_tracker.h>
-#include "../types.h"
+#include "../Tools/types.h"
 
 
 class CustomTrackingListener : public eyeware::beam_eye_tracker::TrackingListener {

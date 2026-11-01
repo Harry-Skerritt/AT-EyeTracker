@@ -4,7 +4,7 @@
 
 #ifndef TOOLWINDOW_H
 #define TOOLWINDOW_H
-#include "../SharedState.h"
+#include "../Tools/SharedState.h"
 #include "../VirtualKeyboard/KeyMap.h"
 #include "../Window/Window.h"
 

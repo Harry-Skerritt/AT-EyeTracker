@@ -62,4 +62,22 @@ namespace Graphics {
 
 }
 
+namespace ScreenHelpers {
+    static Vector2Int GetScreenSize() {
+        Vector2Int screen_size = Vector2Int(-1, -1);
+        SDL_DisplayID display_id = SDL_GetPrimaryDisplay();
+        if (display_id != 0) {
+            const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(display_id);
+            if (mode) {
+                screen_size.x = mode->w;
+                screen_size.y = mode->h;
+                return screen_size;
+            }
+        }
+
+        SDL_Log("Failed to get screen size: %s", SDL_GetError());
+        return screen_size;
+    }
+}
+
 #endif //GRAPHICS_H

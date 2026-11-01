@@ -4,7 +4,7 @@
 
 #include "CustomTrackingListener.h"
 #include <iostream>
-#include "../types.h"
+#include "../Tools/types.h"
 
 CustomTrackingListener::CustomTrackingListener(eyeware::beam_eye_tracker::TrackingDataReceptionStatus status)
     : m_previous_status(status), m_last_gase(0, 0) {

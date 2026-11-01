@@ -5,7 +5,7 @@
 #ifndef OVERLAYWINDOW_H
 #define OVERLAYWINDOW_H
 #include "../Window/Window.h"
-#include "../SharedState.h"
+#include "../Tools/SharedState.h"
 
 
 

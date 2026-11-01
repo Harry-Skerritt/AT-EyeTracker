@@ -11,7 +11,7 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
         SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
     }
 
-    SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    SDL_WindowFlags window_flags = SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (use_open_gl) {
         window_flags |= SDL_WINDOW_OPENGL;
     }

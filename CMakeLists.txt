@@ -123,5 +123,5 @@ file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_
 
 # Change Output Name
 set_target_properties(AT_EyeTracker PROPERTIES
-        OUTPUT_NAME "Advanced Technologies Eye Tracker"
+        OUTPUT_NAME "OcuKey"
 )

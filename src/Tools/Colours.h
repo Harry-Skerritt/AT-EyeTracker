@@ -1,0 +1,15 @@
+//
+// Created by Harry Skerritt on 01/11/2026.
+//
+
+#ifndef COLOURS_H
+#define COLOURS_H
+#include "imgui.h"
+
+namespace Colours {
+    const static ImU32 background_colour = IM_COL32(43, 32, 53, 255);
+    const static ImU32 border_colour = IM_COL32(20, 20, 20, 255);
+    const static ImU32 monitor_colour = IM_COL32(90, 60, 100, 255);
+}
+
+#endif //COLOURS_H

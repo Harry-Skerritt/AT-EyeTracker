@@ -4,7 +4,7 @@
 
 #include "OverlayWindow.h"
 #include "../ToolWindow/ToolWindow.h"
-#include "../Graphics.h"
+#include "../Tools/Graphics.h"
 
 OverlayWindow::OverlayWindow(const char *title, Vector2Int size, SharedState *shared_state)
     : Window(title, size, true, true, true), m_shared_state(shared_state) {
@@ -44,7 +44,7 @@ void OverlayWindow::DrawUI() {
     ImGui::Begin("ET - Overlay", nullptr, window_flags);
 
     ImGui::Text("%s", m_title);
-12414121434212124212
+
     ImDrawList* draw_list = ImGui::GetBackgroundDrawList();
 
     // Top Left
