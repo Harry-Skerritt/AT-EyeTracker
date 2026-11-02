@@ -3,6 +3,8 @@
 //
 
 #include "OverlayWindow.h"
+
+#include "../Tools/Colours.h"
 #include "../ToolWindow/ToolWindow.h"
 #include "../Tools/Graphics.h"
 
@@ -47,35 +49,17 @@ void OverlayWindow::DrawUI() {
 
     ImDrawList* draw_list = ImGui::GetBackgroundDrawList();
 
-    // Top Left
-    Graphics::DrawFilledRectangle(
-        draw_list,
-        0, 0,
-        m_imgui_io->DisplaySize.x / 2, m_imgui_io->DisplaySize.y / 2,
-        IM_COL32(255, 0, 128, 100), IM_COL32(121, 0, 60, 100));
+    // Draw Trigger Boxes
+    for (const auto& current : m_shared_state->trigger_boxes) {
+        float width = current.end_pos.x - current.start_pos.x;
+        float height = current.end_pos.y - current.start_pos.y;
 
-    // Top Right
-    Graphics::DrawFilledRectangle(
-        draw_list,
-        m_imgui_io->DisplaySize.x / 2, 0,
-        m_imgui_io->DisplaySize.x / 2, m_imgui_io->DisplaySize.y / 2,
-        IM_COL32(128, 230, 18, 100), IM_COL32(55, 101, 8, 100));
-
-    // Bottom Left
-    Graphics::DrawFilledRectangle(
-        draw_list,
-        0, m_imgui_io->DisplaySize.y / 2,
-        m_imgui_io->DisplaySize.x / 2, m_imgui_io->DisplaySize.y / 2,
-        IM_COL32(230, 153, 18, 100), IM_COL32(91, 60, 8, 100));
-
-    // Bottom Right
-    Graphics::DrawFilledRectangle(
-        draw_list,
-        m_imgui_io->DisplaySize.x / 2, m_imgui_io->DisplaySize.y / 2,
-        m_imgui_io->DisplaySize.x / 2, m_imgui_io->DisplaySize.y / 2,
-        IM_COL32(179, 179, 230, 100), IM_COL32(20, 20, 85, 100));
-
-
+        Graphics::DrawFilledRectangle(
+            draw_list,
+            current.start_pos.x, current.start_pos.y,
+            width, height,
+            Colours::trigger_box_colour, IM_COL32(121, 0, 60, 100), 0.0f, 10.0f);
+    }
 
     ImGui::End();
 }

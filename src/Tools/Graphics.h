@@ -7,14 +7,14 @@
 #include "imgui.h"
 
 namespace Graphics {
+    // Draw Rectangle
     static void DrawRectangle(
-    ImDrawList* draw_list,
-    ImVec2 p_min, ImVec2 p_max,
-    ImU32 border_colour,
-    float rounding = 0.0f,
-    float thickness = 1.0f
-) {
-
+        ImDrawList* draw_list,
+        ImVec2 p_min, ImVec2 p_max,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f
+    ) {
         draw_list->AddRect(p_min, p_max, border_colour, rounding, ImDrawFlags_None, thickness);
     }
 
@@ -31,6 +31,19 @@ namespace Graphics {
         DrawRectangle(draw_list, p_min, p_max, border_colour, rounding, thickness);
     }
 
+    static void DrawRectangle(
+        ImDrawList* draw_list,
+        Vector2 p_min, Vector2 p_max,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f)
+    {
+        ImVec2 min = { p_min.x, p_min.y };
+        ImVec2 max = { p_max.x, p_max.y };
+        DrawRectangle(draw_list, min, max, border_colour, rounding, thickness);
+    }
+
+    // Draw Filled Rectangle
     static void DrawFilledRectangle(
         ImDrawList* draw_list,
         ImVec2 p_min, ImVec2 p_max,
@@ -58,6 +71,62 @@ namespace Graphics {
         ImVec2 p_min = { x, y };
         ImVec2 p_max = { x + w, y + h };
         DrawFilledRectangle(draw_list, p_min, p_max, fill_colour, border_colour, rounding, thickness);
+    }
+
+    static void DrawFilledRectangle(
+        ImDrawList* draw_list,
+        Vector2 p_min, Vector2 p_max,
+        ImU32 fill_colour,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f)
+    {
+        ImVec2 min = { p_min.x, p_min.y };
+        ImVec2 max = { p_max.x, p_max.y };
+        DrawFilledRectangle(draw_list, min, max, fill_colour, border_colour, rounding, thickness);
+    }
+
+
+
+    // DrawFilledRectangleOutside
+    static void DrawFilledRectangleOutside(
+        ImDrawList* draw_list,
+        ImVec2 p_min, ImVec2 p_max,
+        ImU32 fill_colour,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f)
+    {
+        ImVec2 min = { p_min.x - thickness, p_min.y - thickness };
+        ImVec2 max = { p_max.x + thickness, p_max.y + thickness };
+        DrawFilledRectangle(draw_list, min, max, fill_colour, border_colour, rounding, thickness);
+    }
+
+    static void DrawFilledRectangleOutside(
+        ImDrawList* draw_list,
+        float x, float y,
+        float w, float h,
+        ImU32 fill_colour,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f)
+    {
+        ImVec2 p_min = { x - thickness, y - thickness };
+        ImVec2 p_max = { (x + w) + thickness, (y + h) + thickness };
+        DrawFilledRectangle(draw_list, p_min, p_max, fill_colour, border_colour, rounding, thickness);
+    }
+
+    static void DrawFilledRectangleOutside(
+        ImDrawList* draw_list,
+        Vector2 p_min, Vector2 p_max,
+        ImU32 fill_colour,
+        ImU32 border_colour,
+        float rounding = 0.0f,
+        float thickness = 1.0f)
+    {
+        ImVec2 min = { p_min.x - thickness, p_min.y - thickness };
+        ImVec2 max = { p_max.x + thickness, p_max.y + thickness };
+        DrawFilledRectangle(draw_list, min, max, fill_colour, border_colour, rounding, thickness);
     }
 
 }

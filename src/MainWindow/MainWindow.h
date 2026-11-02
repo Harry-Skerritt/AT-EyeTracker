@@ -30,7 +30,7 @@ enum class LookingAt {
 class MainWindow : public Window {
 public:
     MainWindow(const char* title, Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker);
-    ~MainWindow() override = default;
+    ~MainWindow() override;
 
     void HandleEvent(const SDL_Event &event) override;
     void Update() override;
@@ -59,7 +59,7 @@ private:
     void DrawMonitorPanel();
 
 
-    // Keybinds
+    // --- Keybinds Panel ---
     std::vector<KeyMapping> m_key_list;
     std::vector<const char *> m_key_name_cache;
 
@@ -68,11 +68,16 @@ private:
     int m_selected_bl = 0;
     int m_selected_br = 0;
 
-    // Monitor
+    // --- Monitor Panel ---
     Vector2Int m_screen_size = { -1, -1 };
     PosSize m_monitor_params = { 0, 0, 0, 0 };
+    float m_monitor_scale_factor = 0.4f;
 
+    void LoadExistingTriggerBoxes();
+    std::vector<BoundingBox> m_trigger_boxes;
+    void DrawTriggerBoxes(ImDrawList* draw_list) const;
 
+    // --- Other ---
     std::unique_ptr<ToolWindow> m_tool_window = nullptr;
 
     /*
