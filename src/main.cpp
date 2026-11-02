@@ -6,6 +6,7 @@
 #include "EyeTracker/EyeTracker.h"
 #include "MainWindow/MainWindow.h"
 #include "OverlayWindow/OverlayWindow.h"
+#include "Tools/Graphics.h"
 #include "Window/Window.h"
 
 bool IsNotNullAndOpen(const Window* window_ptr) {
@@ -13,6 +14,7 @@ bool IsNotNullAndOpen(const Window* window_ptr) {
 }
 
 int main() {
+
     // SDL Init
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Error: SDL_Init Failed: %s", SDL_GetError());
@@ -43,17 +45,14 @@ int main() {
     //   ver.major, ver.minor, ver.patch, ver.build);
 
 
-    SharedState shared_state;
+    // Load Config File
+    FileIO::SetConfigPath("config.txt");
+    AppConfig config = FileIO::LoadConfig();
 
-    // Overlay Window Init
-    std::unique_ptr<OverlayWindow> overlay_window;
-    try {
-        // Todo: Get the screen size
-        //overlay_window = std::make_unique<OverlayWindow>("OcuKey - Overlay", Vector2Int{1920, 1080}, &shared_state);
-    }  catch (const std::exception &e) {
-        std::cerr << e.what() << std::endl;
-        std::exit(EXIT_FAILURE);
-    }
+    // Setup Shared State
+    SharedState shared_state;
+    shared_state.key_binds = config.key_binds;
+    shared_state.trigger_boxes = config.trigger_boxes;
 
     // Main Window Init
     std::unique_ptr<MainWindow> main_window;
@@ -64,13 +63,35 @@ int main() {
         std::exit(EXIT_FAILURE);
     }
 
+    // Overlay Window Init
+    std::unique_ptr<OverlayWindow> overlay_window;
+    try {
+        overlay_window = std::make_unique<OverlayWindow>("OcuKey - Overlay", ScreenHelpers::GetScreenSize(), &shared_state);
+        if (!shared_state.show_overlay) SDL_HideWindow(overlay_window->GetSDLWindow());
+    }  catch (const std::exception &e) {
+        std::cerr << e.what() << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+
+
+
     // Main App Loop
+    bool current_overlay_state = shared_state.show_overlay;
     while (IsNotNullAndOpen(main_window.get()) || IsNotNullAndOpen(overlay_window.get())) {
         SDL_Event event;
 
         while (SDL_PollEvent(&event)) {
             if (IsNotNullAndOpen(main_window.get())) main_window->HandleEvent(event);
             if (IsNotNullAndOpen(overlay_window.get())) overlay_window->HandleEvent(event);
+        }
+
+        if (current_overlay_state != shared_state.show_overlay) {
+            if (shared_state.show_overlay) {
+                SDL_ShowWindow(overlay_window->GetSDLWindow());
+            } else {
+                SDL_HideWindow(overlay_window->GetSDLWindow());
+            }
+            current_overlay_state = shared_state.show_overlay;
         }
 
         if (IsNotNullAndOpen(main_window.get())) main_window->Update();

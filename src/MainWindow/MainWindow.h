@@ -16,7 +16,8 @@
 #include "../Tools/Colours.h"
 #include "../Window/Window.h"
 #include "../EyeTracker/EyeTracker.h"
-#include "../ToolWindow/ToolWindow.h"
+#include "../Tools/SharedState.h"
+#include "../VirtualKeyboard/KeyMap.h"
 
 // TEMP
 enum class LookingAt {
@@ -34,8 +35,6 @@ public:
 
     void HandleEvent(const SDL_Event &event) override;
     void Update() override;
-
-    bool HasOpenSubWindow() const;
 
 
 protected:
@@ -62,23 +61,21 @@ private:
     // --- Keybinds Panel ---
     std::vector<KeyMapping> m_key_list;
     std::vector<const char *> m_key_name_cache;
+    std::vector<int> m_selected_key_indexes;
 
-    int m_selected_tl = 0;
-    int m_selected_tr = 0;
-    int m_selected_bl = 0;
-    int m_selected_br = 0;
+    void LoadExistingKeyBinds();
 
     // --- Monitor Panel ---
     Vector2Int m_screen_size = { -1, -1 };
     PosSize m_monitor_params = { 0, 0, 0, 0 };
     float m_monitor_scale_factor = 0.4f;
 
-    void LoadExistingTriggerBoxes();
     std::vector<BoundingBox> m_trigger_boxes;
+    void LoadExistingTriggerBoxes();
     void DrawTriggerBoxes(ImDrawList* draw_list) const;
 
     // --- Other ---
-    std::unique_ptr<ToolWindow> m_tool_window = nullptr;
+    void CompileAndSaveConfig() const;
 
     /*
     LookingAt m_curr_looking_at = LookingAt::NONE;

@@ -5,7 +5,6 @@
 #include "OverlayWindow.h"
 
 #include "../Tools/Colours.h"
-#include "../ToolWindow/ToolWindow.h"
 #include "../Tools/Graphics.h"
 
 OverlayWindow::OverlayWindow(const char *title, Vector2Int size, SharedState *shared_state)

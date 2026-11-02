@@ -33,13 +33,8 @@ MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* sh
     m_monitor_params.w = (m_screen_size.x * m_monitor_scale_factor);
     m_monitor_params.h = (m_screen_size.y * m_monitor_scale_factor);
 
-    // Key Binds
-    m_selected_tl = KeyMap::GetIndexForKeycode(m_shared_state->chosen_key_tl);
-    m_selected_tr = KeyMap::GetIndexForKeycode(m_shared_state->chosen_key_tr);
-    m_selected_bl = KeyMap::GetIndexForKeycode(m_shared_state->chosen_key_bl);
-    m_selected_br = KeyMap::GetIndexForKeycode(m_shared_state->chosen_key_br);
 
-    // Trigger Boxes
+    LoadExistingKeyBinds();
     LoadExistingTriggerBoxes();
 }
 
@@ -50,32 +45,15 @@ MainWindow::~MainWindow() {
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
 
-    if (m_tool_window && m_tool_window->WindowIsOpen()) {
-        m_tool_window->HandleEvent(event);
-    }
-    if (event.type == SDL_EVENT_QUIT) {
-        CloseWindow();
-
-        if (m_tool_window) {
-            m_tool_window->CloseWindow();
+    if (event.type == SDL_EVENT_KEY_DOWN) {
+        if (event.key.key == SDLK_O) {
+            m_shared_state->show_overlay = !m_shared_state->show_overlay;
         }
     }
-
-
 }
 
 void MainWindow::Update() {
     Window::Update();
-
-    // Second Window
-    if (m_tool_window) {
-        if (m_tool_window->WindowIsOpen()) {
-            m_tool_window->Update();
-            m_tool_window->Render();
-        } else {
-            m_tool_window.reset();
-        }
-    }
 }
 
 
@@ -101,30 +79,21 @@ void MainWindow::DrawUI() {
     ImGui::PopStyleColor();
 }
 
-bool MainWindow::HasOpenSubWindow() const {
-    return m_tool_window != nullptr && m_tool_window->WindowIsOpen();
-}
-
 void MainWindow::DrawKeybindPanel() {
     ImGui::SetNextWindowPos(ImVec2(m_window_pos.x + m_window_size.x - m_right_panel_width, m_window_pos.y));
     ImGui::SetNextWindowSize(ImVec2(m_right_panel_width, m_window_size.y));
     ImGui::Begin("Keybind Panel", nullptr, m_window_flags);
 
     ImGui::Text("Keybinds");
-    if (ImGui::Combo("1", &m_selected_tl, m_key_name_cache.data(), m_key_name_cache.size())) {
-        m_shared_state->chosen_key_tl = m_key_list[m_selected_tl].keycode;
-    }
 
-    if (ImGui::Combo("2", &m_selected_tr, m_key_name_cache.data(), m_key_name_cache.size())) {
-        m_shared_state->chosen_key_tr = m_key_list[m_selected_tr].keycode;
-    }
-
-    if (ImGui::Combo("3", &m_selected_bl, m_key_name_cache.data(), m_key_name_cache.size())) {
-        m_shared_state->chosen_key_bl = m_key_list[m_selected_bl].keycode;
-    }
-
-    if (ImGui::Combo("4", &m_selected_br, m_key_name_cache.data(), m_key_name_cache.size())) {
-        m_shared_state->chosen_key_br = m_key_list[m_selected_br].keycode;
+    for (int i = 0; i < m_selected_key_indexes.size(); i++) {
+        if (ImGui::Combo(
+            std::to_string(i+1).c_str(), &m_selected_key_indexes.at(i),
+            m_key_name_cache.data(), static_cast<int>(m_key_name_cache.size()))
+        ) {
+            m_shared_state->key_binds.at(i) = m_key_list[m_selected_key_indexes.at(i)].keycode;
+            CompileAndSaveConfig();
+        }
     }
 
     ImGui::End();
@@ -134,7 +103,12 @@ void MainWindow::DrawTopPanel() {
     ImGui::SetNextWindowPos(m_window_pos);
     ImGui::SetNextWindowSize(ImVec2(m_left_panel_width, m_top_panel_height));
     ImGui::Begin("Top Bar", nullptr, m_window_flags);
-    ImGui::Text("OcuKey");
+    ImGui::Text("Overlay:");
+
+    ImGui::SameLine();
+    std::string overlay_status = m_shared_state->show_overlay ? "Shown" : "Hidden";
+    ImGui::Text(overlay_status.c_str());
+
     ImGui::End();
 }
 
@@ -181,6 +155,7 @@ void MainWindow::DrawTriggerBoxes(ImDrawList* draw_list) const {
     }
 }
 
+// --- State Loading / Saving ---
 void MainWindow::LoadExistingTriggerBoxes() {
     for (const auto& current : m_shared_state->trigger_boxes) {
         float x1 = (current.start_pos.x * m_monitor_scale_factor) + m_monitor_params.x;
@@ -191,6 +166,25 @@ void MainWindow::LoadExistingTriggerBoxes() {
         m_trigger_boxes.push_back({{ x1, y1}, { x2, y2}});
     }
 }
+
+void MainWindow::LoadExistingKeyBinds() {
+    size_t key_bind_count = m_shared_state->key_binds.size();
+    m_selected_key_indexes.reserve(key_bind_count);
+
+    for (const auto& key_bind : m_shared_state->key_binds) {
+        m_selected_key_indexes.push_back(KeyMap::GetIndexForKeycode(key_bind));
+    }
+}
+
+void MainWindow::CompileAndSaveConfig() const {
+    // Todo: Once added, call this when drawing new boxes
+    AppConfig config;
+    config.trigger_boxes = m_shared_state->trigger_boxes;
+    config.key_binds = m_shared_state->key_binds;
+    FileIO::SaveConfig(config);
+}
+
+
 
 
     /*
