@@ -43,12 +43,15 @@ void OverlayWindow::DrawUI() {
 
     ImGui::SetNextWindowBgAlpha(0.0f);
     ImGui::Begin("ET - Overlay", nullptr, window_flags);
-
-    ImGui::Text("%s", m_title);
-
     ImDrawList* draw_list = ImGui::GetBackgroundDrawList();
 
-    // Draw Trigger Boxes
+    //DrawTriggerBoxes(draw_list);
+    DrawCurrentGaze(draw_list);
+
+    ImGui::End();
+}
+
+void OverlayWindow::DrawTriggerBoxes(ImDrawList *draw_list) const {
     for (const auto& current : m_shared_state->trigger_boxes) {
         float width = current.end_pos.x - current.start_pos.x;
         float height = current.end_pos.y - current.start_pos.y;
@@ -57,10 +60,20 @@ void OverlayWindow::DrawUI() {
             draw_list,
             current.start_pos.x, current.start_pos.y,
             width, height,
-            Colours::trigger_box_colour, IM_COL32(121, 0, 60, 100), 0.0f, 10.0f);
+            Colours::trigger_box_colour, Colours::trigger_box_border_colour, 0.0f, 10.0f);
     }
-
-    ImGui::End();
 }
+
+void OverlayWindow::DrawCurrentGaze(ImDrawList *draw_list) const {
+    if (m_shared_state->last_gaze.x != -1 && m_shared_state->last_gaze.y != -1) {
+        ImVec2 point_centre = ImVec2(static_cast<float>(m_shared_state->last_gaze.x), static_cast<float>(m_shared_state->last_gaze.y));
+        float radius = 25.0f;
+
+        draw_list->AddCircle(point_centre, radius, Colours::trigger_box_border_colour, 0, 2.0f);
+        draw_list->AddCircleFilled(point_centre, radius, Colours::trigger_box_colour, 0);
+    }
+}
+
+
 
 

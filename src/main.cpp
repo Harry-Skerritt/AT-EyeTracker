@@ -14,6 +14,14 @@ bool IsNotNullAndOpen(const Window* window_ptr) {
 }
 
 int main() {
+    std::string platform = "Unknown";
+#if defined(_WIN32)
+    platform = "Windows";
+#elif defined(__APPLE__)
+    platform = "Apple";
+#endif
+
+    std::cout << "Platform Detected: " << platform << std::endl;
 
     // SDL Init
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -34,15 +42,15 @@ int main() {
     auto *beam_api = new EyeTracker("Advanced Technology Eye Tracker", initial_viewport);
 
     try {
-        //beam_api->StartTracking(true);
+        beam_api->StartTracking(true);
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
         std::exit(EXIT_FAILURE);
     }
 
-    //auto ver = beam_api->GetAPI()->get_version();
-    //printf("SDK Version: %d.%d.%d.%d\n",
-    //   ver.major, ver.minor, ver.patch, ver.build);
+    auto ver = beam_api->GetAPI()->get_version();
+    printf("SDK Version: %d.%d.%d.%d\n",
+       ver.major, ver.minor, ver.patch, ver.build);
 
 
     // Load Config File
@@ -99,6 +107,20 @@ int main() {
 
         if (IsNotNullAndOpen(main_window.get())) main_window->Render();
         if (IsNotNullAndOpen(overlay_window.get())) overlay_window->Render();
+
+        if (beam_api && beam_api->GetListener()) {
+            auto listener = beam_api->GetListener();
+
+            if (!listener->IsReceivingData()) continue;
+            if (shared_state.is_tracking != listener->IsReceivingData()) {
+                shared_state.is_tracking = listener->IsReceivingData();
+            }
+
+            Vector2Int gaze = listener->GetLatestGaze();
+            shared_state.last_gaze = gaze;
+        } else {
+            shared_state.last_gaze = { -1, -1 };
+        }
     }
 
 

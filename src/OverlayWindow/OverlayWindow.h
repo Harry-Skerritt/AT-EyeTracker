@@ -24,6 +24,9 @@ private:
     // Platform Specific
     void MakeClickThrough(bool update = false);
 
+    void DrawTriggerBoxes(ImDrawList* draw_list) const;
+    void DrawCurrentGaze(ImDrawList* draw_list) const;
+
 };
 
 

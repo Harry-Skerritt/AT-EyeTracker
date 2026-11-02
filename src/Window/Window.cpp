@@ -128,8 +128,6 @@ void Window::CloseWindow() {
 }
 
 void Window::HandleEvent(const SDL_Event &event) {
-    if (m_context != nullptr) ImGui_ImplSDL3_ProcessEvent(&event);
-
     if (m_imgui_context != nullptr) {
         ImGui::SetCurrentContext(m_imgui_context);
         ImGui_ImplSDL3_ProcessEvent(&event);
