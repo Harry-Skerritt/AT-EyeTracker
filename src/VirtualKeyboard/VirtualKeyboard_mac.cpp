@@ -52,6 +52,51 @@ void VirtualKeyboard::TypeCharacter(char character) {
     CFRelease(source_ref);
 }
 
+bool VirtualKeyboard::TrackingHotKeyPressed() {
+    const CGEventFlags flags = CGEventSourceFlagsState(kCGEventSourceStateHIDSystemState);
+    const bool alt_pressed = (flags & kCGEventFlagMaskAlternate) != 0;
+    const bool shift_pressed = (flags & kCGEventFlagMaskShift) != 0;
+
+    const bool t_pressed = CGEventSourceKeyState(kCGEventSourceStateHIDSystemState, 17);
+
+    bool currently_held = alt_pressed && shift_pressed && t_pressed;
+
+    static bool was_pressed = false;
+    if (currently_held && !was_pressed) {
+        was_pressed = true;
+        return true;
+    }
+
+    if (!currently_held) {
+        was_pressed = false;
+    }
+
+    return false;
+}
+
+bool VirtualKeyboard::OverlayHotKeyPressed() {
+    const CGEventFlags flags = CGEventSourceFlagsState(kCGEventSourceStateHIDSystemState);
+    const bool alt_pressed = (flags & kCGEventFlagMaskAlternate) != 0;
+    const bool shift_pressed = (flags & kCGEventFlagMaskShift) != 0;
+
+    const bool o_pressed = CGEventSourceKeyState(kCGEventSourceStateHIDSystemState, 31);
+
+    bool currently_held = alt_pressed && shift_pressed && o_pressed;
+
+    static bool was_pressed = false;
+    if (currently_held && !was_pressed) {
+        was_pressed = true;
+        return true;
+    }
+
+    if (!currently_held) {
+        was_pressed = false;
+    }
+
+    return false;
+}
+
+
 
 
 #endif

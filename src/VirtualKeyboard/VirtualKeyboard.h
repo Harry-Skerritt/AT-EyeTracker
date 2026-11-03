@@ -12,6 +12,9 @@ public:
     static void TypeCharacter(char character);
 
     static void TypeKeycode(SDL_Keycode keycode);
+
+    static bool TrackingHotKeyPressed();
+    static bool OverlayHotKeyPressed();
 };
 
 #endif //VIRTUALKEYBOARD_H

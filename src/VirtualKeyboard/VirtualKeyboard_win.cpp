@@ -37,4 +37,15 @@ void VirtualKeyboard::TypeCharacter(char character) {
     UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
     if (uSent != ARRAYSIZE(inputs)) std::cout << "SendInput failed" << std::endl;
 }
+
+bool VirtualKeyboard::TrackingHotKeyPressed() {
+    // Todo: Implement This
+    return false;
+}
+
+bool VirtualKeyboard::OverlayHotKeyPressed() {
+    // Todo: Implement This
+    return false;
+}
+
 #endif

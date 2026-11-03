@@ -44,12 +44,6 @@ MainWindow::~MainWindow() {
 
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
-
-    if (event.type == SDL_EVENT_KEY_DOWN) {
-        if (event.key.key == SDLK_O) {
-            m_shared_state->show_overlay = !m_shared_state->show_overlay;
-        }
-    }
 }
 
 void MainWindow::Update() {

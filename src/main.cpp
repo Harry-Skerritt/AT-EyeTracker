@@ -135,36 +135,32 @@ int main() {
 
 
     // Main App Loop
-    bool current_overlay_state = shared_state.show_overlay;
     while (IsNotNullAndOpen(main_window.get()) || IsNotNullAndOpen(overlay_window.get())) {
         // Event Polling
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (IsNotNullAndOpen(main_window.get())) main_window->HandleEvent(event);
             if (IsNotNullAndOpen(overlay_window.get())) overlay_window->HandleEvent(event);
+        }
 
-            if (event.type == SDL_EVENT_KEY_DOWN) {
-                if (event.key.key == SDLK_T) {
-                    bool alt_held = (event.key.mod & SDL_KMOD_ALT) != 0;
-                    bool shift_held = (event.key.mod & SDL_KMOD_SHIFT) != 0;
-
-                    if (alt_held && shift_held) {
-                        eye_tracking_running = !eye_tracking_running;
-                        std::string ets = eye_tracking_running ? "On" : "Off";
-                        std::cout << "ALT+T Pressed. Tracking is now: " << ets << std::endl;
-                    }
-                }
-            }
+        if (VirtualKeyboard::TrackingHotKeyPressed()) {
+            eye_tracking_running = !eye_tracking_running;
+            std::string ets = eye_tracking_running ? "On" : "Off";
+            std::cout << "ALT+T Pressed. Tracking is now: " << ets << std::endl;
         }
 
         // Overlay State
-        if (current_overlay_state != shared_state.show_overlay) {
+        if (VirtualKeyboard::OverlayHotKeyPressed()) {
+            shared_state.show_overlay = !shared_state.show_overlay;
+            std::string os = shared_state.show_overlay ? "On" : "Off";
+
             if (shared_state.show_overlay) {
                 SDL_ShowWindow(overlay_window->GetSDLWindow());
             } else {
                 SDL_HideWindow(overlay_window->GetSDLWindow());
             }
-            current_overlay_state = shared_state.show_overlay;
+
+            std::cout << "ALT+O Pressed. Overlay is now: " << os << std::endl;
         }
 
         // Window Loop
@@ -172,8 +168,8 @@ int main() {
         UpdateAndRenderWindow(main_window.get());
 
         // Eye Tracking Loop
+        UpdateGaze(beam_api.get(), listener, shared_state);
         if (eye_tracking_running) {
-            UpdateGaze(beam_api.get(), listener, shared_state);
             UpdateEyeTracking(shared_state);
         }
 
