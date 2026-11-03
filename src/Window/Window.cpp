@@ -85,8 +85,8 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
         ImGui::StyleColorsDark();
 
         // Load Custom Font Todo: Move this
-        m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF("assets/maple-mono.ttf", 60.0f, NULL, m_imgui_io->Fonts->GetGlyphRangesDefault());
-        IM_ASSERT(m_maple_sans != NULL);
+        m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF("assets/maple-mono.ttf", 60.0f, nullptr, m_imgui_io->Fonts->GetGlyphRangesDefault());
+        IM_ASSERT(m_maple_sans != nullptr);
 
         ImGui_ImplSDL3_InitForOpenGL(m_window, m_context);
         ImGui_ImplOpenGL3_Init("#version 330");
@@ -96,7 +96,7 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 }
 
 
-SDL_WindowID Window::GetWindowID() {
+SDL_WindowID Window::GetWindowID() const {
     if (m_window != nullptr) return SDL_GetWindowID(m_window);
     return 0;
 }
@@ -172,7 +172,7 @@ void Window::Render() {
 
     ImGui::Render();
 
-    glViewport(0, 0, (int)m_imgui_io->DisplaySize.x, (int)m_imgui_io->DisplaySize.y);
+    glViewport(0, 0, static_cast<int>(m_imgui_io->DisplaySize.x), static_cast<int>(m_imgui_io->DisplaySize.y));
 
     if (m_is_transparent) {
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);

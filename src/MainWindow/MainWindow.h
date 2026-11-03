@@ -19,15 +19,6 @@
 #include "../Tools/SharedState.h"
 #include "../VirtualKeyboard/KeyMap.h"
 
-// TEMP
-enum class LookingAt {
-    NONE,
-    TOP_LEFT,
-    TOP_RIGHT,
-    BOTTOM_LEFT,
-    BOTTOM_RIGHT,
-};
-
 class MainWindow : public Window {
 public:
     MainWindow(const char* title, Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker);
@@ -47,15 +38,15 @@ private:
     // Panel Setup
     ImVec2 m_window_pos;
     ImVec2 m_window_size;
-    ImGuiWindowFlags m_window_flags;
+    ImGuiWindowFlags m_window_flags{};
 
     float m_right_panel_width = 400.0f;
     float m_top_panel_height = 90.0f;
     float m_left_panel_width = 880.0f;
 
     void DrawKeybindPanel();
-    void DrawTopPanel();
-    void DrawMonitorPanel();
+    void DrawTopPanel() const;
+    void DrawMonitorPanel() const;
 
 
     // --- Keybinds Panel ---
@@ -76,21 +67,6 @@ private:
 
     // --- Other ---
     void CompileAndSaveConfig() const;
-
-    /*
-    LookingAt m_curr_looking_at = LookingAt::NONE;
-    std::string m_looking_at_str;
-
-    // Debug Window Colours
-    ImVec4 m_curr_background_colour;
-    ImVec4 m_default_background_colour = ImVec4(0.42, 0.42, 0.42, 1.0);
-
-    ImVec4 m_top_left_colour = ImVec4(1.0, 0.0, 0.5, 1.0);
-    ImVec4 m_top_right_colour = ImVec4(0.5, 0.9, 0.07, 1.0);
-    ImVec4 m_btm_left_colour = ImVec4(0.9, 0.6, 0.07, 1.0);
-    ImVec4 m_btm_right_colour = ImVec4(0.07, 0.7, 0.9, 1.0);
-    */
-
 };
 
 

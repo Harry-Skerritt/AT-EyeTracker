@@ -29,7 +29,7 @@ public:
 
     bool WindowIsOpen() const { return m_is_open; }
     void CloseWindow();
-    SDL_WindowID GetWindowID();
+    [[nodiscard]] SDL_WindowID GetWindowID() const;
 
     virtual void HandleEvent(const SDL_Event& event);
 

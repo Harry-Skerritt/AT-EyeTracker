@@ -26,12 +26,12 @@ MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* sh
         return;
     }
 
-    m_left_panel_width = size.x - m_right_panel_width;
+    m_left_panel_width = static_cast<float>(size.x) - m_right_panel_width;
 
-    m_monitor_params.x = ((m_left_panel_width - (m_screen_size.x * m_monitor_scale_factor)) / 2);
+    m_monitor_params.x = ((m_left_panel_width - (static_cast<float>(m_screen_size.x) * m_monitor_scale_factor)) / 2);
     m_monitor_params.y = m_top_panel_height + 100.0f;
-    m_monitor_params.w = (m_screen_size.x * m_monitor_scale_factor);
-    m_monitor_params.h = (m_screen_size.y * m_monitor_scale_factor);
+    m_monitor_params.w = (static_cast<float>(m_screen_size.x) * m_monitor_scale_factor);
+    m_monitor_params.h = (static_cast<float>(m_screen_size.y) * m_monitor_scale_factor);
 
 
     LoadExistingKeyBinds();
@@ -99,21 +99,21 @@ void MainWindow::DrawKeybindPanel() {
     ImGui::End();
 }
 
-void MainWindow::DrawTopPanel() {
+void MainWindow::DrawTopPanel() const {
     ImGui::SetNextWindowPos(m_window_pos);
     ImGui::SetNextWindowSize(ImVec2(m_left_panel_width, m_top_panel_height));
     ImGui::Begin("Top Bar", nullptr, m_window_flags);
     ImGui::Text("Overlay:");
 
     ImGui::SameLine();
-    std::string overlay_status = m_shared_state->show_overlay ? "Shown" : "Hidden";
-    ImGui::Text(overlay_status.c_str());
+    const std::string overlay_status = m_shared_state->show_overlay ? "Shown" : "Hidden";
+    ImGui::Text("%s", overlay_status.c_str());
 
     ImGui::End();
 }
 
 // --- Monitor Panel ---
-void MainWindow::DrawMonitorPanel() {
+void MainWindow::DrawMonitorPanel() const {
     ImGui::SetNextWindowPos(ImVec2(m_window_pos.x, m_window_pos.y + m_top_panel_height));
     ImGui::SetNextWindowSize(ImVec2(m_left_panel_width, m_window_size.y - m_top_panel_height));
     ImGui::Begin("Window Panel", nullptr, m_window_flags);
@@ -183,74 +183,3 @@ void MainWindow::CompileAndSaveConfig() const {
     config.key_binds = m_shared_state->key_binds;
     FileIO::SaveConfig(config);
 }
-
-
-
-
-    /*
-    if (m_eye_tracker && m_eye_tracker->GetListener() && !m_shared_state->tool_window_open) {
-        auto listener = m_eye_tracker->GetListener();
-
-        if (listener->IsReceivingData()) {
-
-            // Update Tracking State
-            if (m_shared_state->is_tracking != listener->IsReceivingData()) {
-                m_shared_state->is_tracking = listener->IsReceivingData();
-            }
-
-            Vector2Int gaze = listener->GetLatestGaze();
-
-            if (gaze.x <= (1920/2) && gaze.y <= (1080/2)) {
-                if (m_curr_looking_at != LookingAt::TOP_LEFT) {
-                    m_curr_looking_at = LookingAt::TOP_LEFT;
-
-                    m_looking_at_str = "Looking at Top Left";
-                    m_curr_background_colour = m_top_left_colour;
-                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_tl);
-                }
-            }
-            else if (gaze.x <= (1920/2) && gaze.y >= (1080/2)) {
-                if (m_curr_looking_at != LookingAt::BOTTOM_LEFT) {
-                    m_curr_looking_at = LookingAt::BOTTOM_LEFT;
-
-                    m_looking_at_str = "Looking at Bottom Left";
-                    m_curr_background_colour = m_btm_left_colour;
-                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_bl);
-                }
-            }
-            else if (gaze.x >= (1920/2) && gaze.y <= (1080/2)) {
-                if (m_curr_looking_at != LookingAt::TOP_RIGHT) {
-                    m_curr_looking_at = LookingAt::TOP_RIGHT;
-
-                    m_looking_at_str = "Looking at Top Right ";
-                    m_curr_background_colour = m_top_right_colour;
-                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_tr);
-                }
-            }
-            else if (gaze.x >= (1920/2) && gaze.y >= (1080/2)) {
-                if (m_curr_looking_at != LookingAt::BOTTOM_RIGHT) {
-                    m_curr_looking_at = LookingAt::BOTTOM_RIGHT;
-
-                    m_looking_at_str = "Looking at Bottom Right";
-                    m_curr_background_colour = m_btm_right_colour;
-                    VirtualKeyboard::TypeKeycode(m_shared_state->chosen_key_br);
-                }
-            }
-
-            ImGui::PushFont(m_maple_sans);
-
-            // Centre Text
-            ImVec2 windowSize = ImGui::GetWindowSize();
-            ImVec2 textSize = ImGui::CalcTextSize(m_looking_at_str.c_str());
-            float posX = (windowSize.x - textSize.x) * 0.5f;
-            float posY = (windowSize.y - textSize.y) * 0.5f;
-            ImGui::SetCursorPos(ImVec2(posX, posY));
-            ImGui::TextColored(ImVec4(0, 0, 0, 1), "%s", m_looking_at_str.c_str());
-
-            ImGui::PopFont();
-        } else {
-            m_curr_looking_at = LookingAt::NONE;
-            ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Tracking Data");
-        }
-    }
-    */
