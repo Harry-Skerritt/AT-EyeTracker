@@ -45,7 +45,7 @@ void OverlayWindow::DrawUI() {
     ImGui::Begin("ET - Overlay", nullptr, window_flags);
     ImDrawList* draw_list = ImGui::GetBackgroundDrawList();
 
-    //DrawTriggerBoxes(draw_list);
+    DrawTriggerBoxes(draw_list);
     DrawCurrentGaze(draw_list);
 
     ImGui::End();
@@ -60,7 +60,7 @@ void OverlayWindow::DrawTriggerBoxes(ImDrawList *draw_list) const {
             draw_list,
             current.start_pos.x, current.start_pos.y,
             width, height,
-            Colours::trigger_box_colour, Colours::trigger_box_border_colour, 0.0f, 10.0f);
+            Colours::trigger_box_overlay_colour, Colours::trigger_box_border_overlay_colour, 0.0f, 10.0f);
     }
 }
 
