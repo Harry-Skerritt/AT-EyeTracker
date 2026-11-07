@@ -28,7 +28,7 @@ void CustomTrackingListener::on_tracking_data_reception_status_changed(
                     m_is_receiving_data = false;
                     break;
                 case eyeware::beam_eye_tracker::TrackingDataReceptionStatus::ATTEMPTING_TRACKING_AUTO_START:
-                    status_str = "Attempting to start tracking auto-start";
+                    status_str = "Attempting to auto-start tracking ";
                     m_is_receiving_data = false;
                     break;
             }

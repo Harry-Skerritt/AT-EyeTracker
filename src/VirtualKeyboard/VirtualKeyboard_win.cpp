@@ -9,9 +9,7 @@
 
 #include "SDL3/SDL_timer.h"
 
-// Untested
 WORD VirtualKeyboard::SDLKeyCodeToVKCode(SDL_Keycode keycode) {
-    SDL_Scancode scancode = SDL_GetScancodeFromKey(keycode, SDL_KMOD_NONE);
 
     // Codes from WinUser.h
     switch (keycode) {
@@ -81,30 +79,32 @@ WORD VirtualKeyboard::SDLKeyCodeToVKCode(SDL_Keycode keycode) {
 }
 
 void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
-    INPUT inputs[2] = {};
-    ZeroMemory(&inputs, sizeof(inputs));
-
     WORD vk_code = SDLKeyCodeToVKCode(keycode);
     if (vk_code == 0xFF) return;
     WORD mapped_key = MapVirtualKey(vk_code, MAPVK_VK_TO_VSC);
 
+    INPUT inputs[2] = {};
+    ZeroMemory(&inputs, sizeof(inputs));
+
     // Key Down
+    inputs[0].type = INPUT_KEYBOARD;
     inputs[0].ki.wScan = mapped_key;
     inputs[0].ki.dwFlags = KEYEVENTF_SCANCODE;
 
-    INPUT input_down = inputs[0];
-    UINT down_size = SendInput(sizeof(input_down), &input_down, sizeof(INPUT));
-    if (down_size != sizeof(input_down)) std::cout << "SendInput Key Down failed" << std::endl;
+    if (SendInput(1, &inputs[0], sizeof(INPUT)) != 1) {
+        std::cout << "SendInput Key Down failed" << std::endl;
+    }
 
     SDL_Delay(m_delay_time);
 
     // Key Up
+    inputs[1].type = INPUT_KEYBOARD;
     inputs[1].ki.wScan = mapped_key;
     inputs[1].ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
 
-    INPUT input_up = inputs[1];
-    UINT up_size = SendInput(sizeof(input_up), &input_up, sizeof(INPUT));
-    if (up_size != sizeof(input_up)) std::cout << "SendInput Key Up failed" << std::endl;
+    if (SendInput(1, &inputs[1], sizeof(INPUT)) != 1) {
+        std::cout << "SendInput Key Up failed" << std::endl;
+    }
 }
 
 void VirtualKeyboard::TypeCharacter(char character) {
@@ -161,5 +161,3 @@ bool VirtualKeyboard::OverlayHotKeyPressed() {
 }
 
 #endif
-
-
