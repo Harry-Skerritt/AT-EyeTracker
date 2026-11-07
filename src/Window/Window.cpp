@@ -172,7 +172,8 @@ void Window::Render() {
 
     ImGui::Render();
 
-    glViewport(0, 0, static_cast<int>(m_imgui_io->DisplaySize.x), static_cast<int>(m_imgui_io->DisplaySize.y));
+    glViewport(0, 0,
+        static_cast<int>(m_imgui_io->DisplaySize.x), static_cast<int>(m_imgui_io->DisplaySize.y));
 
     if (m_is_transparent) {
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
