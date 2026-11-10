@@ -11,7 +11,6 @@ OverlayWindow::OverlayWindow(const char *title, Vector2Int size, SharedState *sh
     : Window(title, size, true, true, true), m_shared_state(shared_state) {
 
     MakeClickThrough();
-    // Todo: Add windows Mouse Click Through
 }
 
 OverlayWindow::~OverlayWindow() {
