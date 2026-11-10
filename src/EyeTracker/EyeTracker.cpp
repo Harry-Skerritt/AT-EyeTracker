@@ -32,7 +32,9 @@ void EyeTracker::StartTracking(bool autostart) {
 
     if (m_tracking_listener) {
         m_tracking_listener_handle = m_api->start_receiving_tracking_data_on_listener(m_tracking_listener.get());
+#ifdef DEBUG_MODE
         std::cout << "EyeTracker started listening..." << std::endl;
+#endif
     } else {
         throw std::runtime_error("EyeTracker::StartTracking failed due to invalid listener");
     }

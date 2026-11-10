@@ -139,7 +139,7 @@ void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
     inputs[0].ki.dwFlags = KEYEVENTF_SCANCODE;
 
     if (SendInput(1, &inputs[0], sizeof(INPUT)) != 1) {
-        std::cout << "SendInput Key Down failed" << std::endl;
+        std::cerr << "SendInput Key Down failed" << std::endl;
     }
 
     SDL_Delay(m_delay_time);
@@ -150,7 +150,7 @@ void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
     inputs[1].ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
 
     if (SendInput(1, &inputs[1], sizeof(INPUT)) != 1) {
-        std::cout << "SendInput Key Up failed" << std::endl;
+        std::cerr << "SendInput Key Up failed" << std::endl;
     }
 }
 
@@ -166,7 +166,7 @@ void VirtualKeyboard::TypeCharacter(char character) {
     inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
 
     UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
-    if (uSent != ARRAYSIZE(inputs)) std::cout << "SendInput failed" << std::endl;
+    if (uSent != ARRAYSIZE(inputs)) std::cerr << "SendInput failed" << std::endl;
 }
 
 

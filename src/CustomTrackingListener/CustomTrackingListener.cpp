@@ -35,7 +35,9 @@ void CustomTrackingListener::on_tracking_data_reception_status_changed(
             m_previous_status = status;
         }
 
+#ifdef DEBUG_MODE
         std::cout << "Tracking data reception status changed. New Status: " << status_str << std::endl;
+#endif
     }
 
 }
