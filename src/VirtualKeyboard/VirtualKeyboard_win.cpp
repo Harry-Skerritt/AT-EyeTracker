@@ -7,8 +7,55 @@
 #include <windows.h>
 #include <iostream>
 
+#include "SDL3/SDL_system.h"
 #include "SDL3/SDL_timer.h"
 
+// Global Hotkeys
+static bool tracking_pressed = false;
+static bool overlay_pressed = false;
+
+bool SDLCALL VirtualKeyboard::WindowsHotkeyHook(void *userdata, MSG *msg) {
+    if (msg->message == WM_HOTKEY) {
+        if (msg->wParam == 0) {
+            tracking_pressed = true;
+        } else if (msg->wParam == 1) {
+            overlay_pressed = true;
+        }
+    }
+    return true;
+}
+
+void VirtualKeyboard::InitialiseGlobalHotkeys() {
+    RegisterHotKey(NULL, 0, MOD_SHIFT | MOD_ALT, 0x54); // ALT+SHIFT+T
+    RegisterHotKey(NULL, 1, MOD_SHIFT | MOD_ALT, 0x4F); // ALT+SHIFT+O
+
+    SDL_SetWindowsMessageHook(WindowsHotkeyHook, nullptr);
+}
+
+void VirtualKeyboard::CleanupGlobalHotkeys() {
+    UnregisterHotKey(NULL, 0);
+    UnregisterHotKey(NULL, 1);
+
+    SDL_SetWindowsMessageHook(nullptr, nullptr);
+}
+
+bool VirtualKeyboard::TrackingHotKeyPressed() {
+    if (tracking_pressed) {
+        tracking_pressed = false;
+        return true;
+    }
+    return false;
+}
+
+bool VirtualKeyboard::OverlayHotKeyPressed() {
+    if (overlay_pressed) {
+        overlay_pressed = false;
+        return true;
+    }
+    return false;
+}
+
+// Keycode typing
 WORD VirtualKeyboard::SDLKeyCodeToVKCode(SDL_Keycode keycode) {
 
     // Codes from WinUser.h
@@ -122,42 +169,5 @@ void VirtualKeyboard::TypeCharacter(char character) {
     if (uSent != ARRAYSIZE(inputs)) std::cout << "SendInput failed" << std::endl;
 }
 
-bool VirtualKeyboard::TrackingHotKeyPressed() {
-    bool alt_pressed = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0;
-    bool shift_pressed = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-    bool t_pressed = (GetAsyncKeyState('T') & 0x8000) != 0;
-
-    bool currently_held = alt_pressed && shift_pressed && t_pressed;
-
-    static bool was_pressed = false;
-    if (currently_held && !was_pressed) {
-        was_pressed = true;
-        return true;
-    }
-
-    if (!currently_held) {
-        was_pressed = false;
-    }
-    return false;
-}
-
-bool VirtualKeyboard::OverlayHotKeyPressed() {
-    bool alt_pressed = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0;
-    bool shift_pressed = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-    bool o_pressed = (GetAsyncKeyState('O') & 0x8000) != 0;
-
-    bool currently_held = alt_pressed && shift_pressed && o_pressed;
-
-    static bool was_pressed = false;
-    if (currently_held && !was_pressed) {
-        was_pressed = true;
-        return true;
-    }
-
-    if (!currently_held) {
-        was_pressed = false;
-    }
-    return false;
-}
 
 #endif

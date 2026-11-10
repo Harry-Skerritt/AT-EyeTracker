@@ -27,7 +27,10 @@ public:
     static CGKeyCode SDLKeyToCGKeyCode(SDL_Keycode keycode);
 #elif defined(_WIN32)
     static WORD SDLKeyCodeToVKCode(SDL_Keycode keycode);
-    #endif
+    static void InitialiseGlobalHotkeys();
+    static void CleanupGlobalHotkeys();
+    static bool SDLCALL WindowsHotkeyHook(void* userdata, MSG* msg);
+#endif
 
 private:
     static constexpr Uint32 m_delay_time = 120;

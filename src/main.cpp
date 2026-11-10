@@ -124,14 +124,18 @@ int main() {
     try {
         main_window = std::make_unique<MainWindow>("OcuKey", Vector2Int{1280, 720}, &shared_state, beam_api.get());
 
-        //overlay_window = std::make_unique<OverlayWindow>("OcuKey - Overlay", screen_size, &shared_state);
-        //if (!shared_state.show_overlay) SDL_HideWindow(overlay_window->GetSDLWindow());
+        overlay_window = std::make_unique<OverlayWindow>("OcuKey - Overlay", screen_size, &shared_state);
+        if (!shared_state.show_overlay) SDL_HideWindow(overlay_window->GetSDLWindow());
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
         SDL_Quit();
         std::exit(EXIT_FAILURE);
     }
 
+    // Register Global Hotkeys (Windows Only)
+#if defined(_WIN32)
+    VirtualKeyboard::InitialiseGlobalHotkeys();
+#endif
 
 
     // Main App Loop
@@ -174,6 +178,11 @@ int main() {
         }
 
     }
+
+    // Un-Register Global Hotkeys (Windows Only)
+#if defined(_WIN32)
+    VirtualKeyboard::CleanupGlobalHotkeys();
+#endif
 
     SDL_Quit();
     return EXIT_SUCCESS;
