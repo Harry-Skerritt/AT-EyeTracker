@@ -48,8 +48,9 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
         SDL_Log("Warning: Failed to set window icon: %s", SDL_GetError());
     }
 
-
+#ifdef DEBUG_MODE
     std::cout << "Window '" << title << "' created successfully." << std::endl;
+#endif
 
     // OpenGL Context Setup
     if (use_open_gl) {
@@ -63,7 +64,10 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 
         SDL_GL_MakeCurrent(m_window, m_context);
         SDL_GL_SetSwapInterval(1);
+
+#ifdef DEBUG_MODE
         std::cout << "Window '" << title << "' OpenGL Context created successfully." << std::endl;
+#endif
 
         // ImGui Setup
         IMGUI_CHECKVERSION();
@@ -172,7 +176,8 @@ void Window::Render() {
 
     ImGui::Render();
 
-    glViewport(0, 0, static_cast<int>(m_imgui_io->DisplaySize.x), static_cast<int>(m_imgui_io->DisplaySize.y));
+    glViewport(0, 0,
+        static_cast<int>(m_imgui_io->DisplaySize.x), static_cast<int>(m_imgui_io->DisplaySize.y));
 
     if (m_is_transparent) {
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);

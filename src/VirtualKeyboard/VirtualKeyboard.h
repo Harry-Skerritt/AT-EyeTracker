@@ -9,6 +9,8 @@
 
 #if defined(__APPLE__)
 #include <CoreGraphics/CoreGraphics.h>
+#elif defined(_WIN32)
+#include <windows.h>
 #endif
 
 class VirtualKeyboard {
@@ -23,7 +25,15 @@ public:
 
 #if defined(__APPLE__)
     static CGKeyCode SDLKeyToCGKeyCode(SDL_Keycode keycode);
+#elif defined(_WIN32)
+    static WORD SDLKeyCodeToVKCode(SDL_Keycode keycode);
+    static void InitialiseGlobalHotkeys();
+    static void CleanupGlobalHotkeys();
+    static bool SDLCALL WindowsHotkeyHook(void* userdata, MSG* msg);
 #endif
+
+private:
+    static constexpr Uint32 m_delay_time = 120;
 };
 
 #endif //VIRTUALKEYBOARD_H

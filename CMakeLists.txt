@@ -125,3 +125,7 @@ file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_
 set_target_properties(AT_EyeTracker PROPERTIES
         OUTPUT_NAME "OcuKey"
 )
+
+if(DEBUG_MODE)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE DEBUG_MODE)
+endif ()

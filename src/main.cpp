@@ -61,7 +61,9 @@ void UpdateEyeTracking(const SharedState& shared_state) {
         if (Math::IsInside(shared_state.last_gaze, trigger_box)) {
             if (i != current_looking_at) {
                 VirtualKeyboard::TypeKeycode(shared_state.key_binds.at(i));
+#ifdef DEBUG_MODE
                 std::cout << "Trigger Box '" << i << "' triggered. (Key Code " << shared_state.key_binds.at(i) << ")" << std::endl;
+#endif
                 current_looking_at = i;
             }
         }
@@ -99,8 +101,10 @@ int main() {
         beam_api->StartTracking(true);
         listener = beam_api->GetListener();
 
+#ifdef DEBUG_MODE
         auto ver = beam_api->GetAPI()->get_version();
         printf("SDK Version: %d.%d.%d.%d\n", ver.major, ver.minor, ver.patch, ver.build);
+#endif
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
         SDL_Quit();
@@ -132,6 +136,10 @@ int main() {
         std::exit(EXIT_FAILURE);
     }
 
+    // Register Global Hotkeys (Windows Only)
+#if defined(_WIN32)
+    VirtualKeyboard::InitialiseGlobalHotkeys();
+#endif
 
 
     // Main App Loop
@@ -146,7 +154,9 @@ int main() {
         if (VirtualKeyboard::TrackingHotKeyPressed()) {
             eye_tracking_running = !eye_tracking_running;
             std::string ets = eye_tracking_running ? "On" : "Off";
+#ifdef DEBUG_MODE
             std::cout << "ALT+T Pressed. Tracking is now: " << ets << std::endl;
+#endif
         }
 
         // Overlay State
@@ -159,8 +169,9 @@ int main() {
             } else {
                 SDL_HideWindow(overlay_window->GetSDLWindow());
             }
-
+#ifdef DEBUG_MODE
             std::cout << "ALT+O Pressed. Overlay is now: " << os << std::endl;
+#endif
         }
 
         // Window Loop
@@ -174,6 +185,11 @@ int main() {
         }
 
     }
+
+    // Un-Register Global Hotkeys (Windows Only)
+#if defined(_WIN32)
+    VirtualKeyboard::CleanupGlobalHotkeys();
+#endif
 
     SDL_Quit();
     return EXIT_SUCCESS;

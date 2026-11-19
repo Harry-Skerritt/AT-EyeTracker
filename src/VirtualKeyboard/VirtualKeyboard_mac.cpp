@@ -90,7 +90,7 @@ void VirtualKeyboard::TypeKeycode(SDL_Keycode keycode) {
 
     // Send the event
     CGEventPost(kCGHIDEventTap, key_down_event);
-    SDL_Delay(120);
+    SDL_Delay(m_delay_time);
     CGEventPost(kCGHIDEventTap, key_up_event);
 
     // Release everything

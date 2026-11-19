@@ -6,6 +6,10 @@ Repository for my Advanced Technologies project using 'Beam Eye Tracking'
 
 Requires Beam Eye Tracker >= 2.6.11 to be installed, and signed in.
 
+## Keybinds
+- **ALT+SHIFT+O** - Show/Hide Overlay
+- **ALT+SHIFT+T** - Start/Stop Tracking
+
 ## Libraries Used
 
 - Beam Eye Tracker SDK 2.2.0 [(Link)](https://beam.eyeware.tech/developers/)

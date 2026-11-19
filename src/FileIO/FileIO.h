@@ -8,6 +8,7 @@
 #include <string>
 #include <fstream>
 #include <filesystem>
+#include <vector>
 #include "../Tools/types.h"
 #include "SDL3/SDL_keycode.h"
 
