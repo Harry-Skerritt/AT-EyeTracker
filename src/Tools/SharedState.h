@@ -16,6 +16,8 @@ struct SharedState {
 
     bool is_tracking = false;
     bool show_overlay = false;
+    bool eye_tracking_running = false;
+    bool quit_requested = false;
 };
 
 #endif //SHAREDSTATE_H

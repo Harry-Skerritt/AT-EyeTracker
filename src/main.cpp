@@ -24,6 +24,8 @@ void LogPlatform() {
     std::cout << "Platform Detected: " << platform << std::endl;
 }
 
+// Todo: Make it so that the OcuKey window can be interacted with when the overlay is shown
+
 // Window Helpers
 bool IsNotNullAndOpen(const Window* window_ptr) {
     return (window_ptr != nullptr) && window_ptr->WindowIsOpen();
@@ -94,7 +96,6 @@ int main() {
 
     std::unique_ptr<EyeTracker> beam_api;
     CustomTrackingListener* listener = nullptr;
-    bool eye_tracking_running = false;
 
     try {
         beam_api = std::make_unique<EyeTracker>("Advanced Technology Eye Tracker", initial_viewport);
@@ -142,6 +143,8 @@ int main() {
 #endif
 
 
+    static bool curr_overlay = false;
+
     // Main App Loop
     while (IsNotNullAndOpen(main_window.get()) || IsNotNullAndOpen(overlay_window.get())) {
         // Event Polling
@@ -152,8 +155,8 @@ int main() {
         }
 
         if (VirtualKeyboard::TrackingHotKeyPressed()) {
-            eye_tracking_running = !eye_tracking_running;
-            std::string ets = eye_tracking_running ? "On" : "Off";
+            shared_state.eye_tracking_running = !shared_state.eye_tracking_running;
+            std::string ets = shared_state.eye_tracking_running ? "On" : "Off";
 #ifdef DEBUG_MODE
             std::cout << "ALT+T Pressed. Tracking is now: " << ets << std::endl;
 #endif
@@ -163,15 +166,18 @@ int main() {
         if (VirtualKeyboard::OverlayHotKeyPressed()) {
             shared_state.show_overlay = !shared_state.show_overlay;
             std::string os = shared_state.show_overlay ? "On" : "Off";
+#ifdef DEBUG_MODE
+            std::cout << "ALT+O Pressed. Overlay is now: " << os << std::endl;
+#endif
+        }
 
+        if (curr_overlay != shared_state.show_overlay) {
             if (shared_state.show_overlay) {
                 SDL_ShowWindow(overlay_window->GetSDLWindow());
             } else {
                 SDL_HideWindow(overlay_window->GetSDLWindow());
             }
-#ifdef DEBUG_MODE
-            std::cout << "ALT+O Pressed. Overlay is now: " << os << std::endl;
-#endif
+            curr_overlay = shared_state.show_overlay;
         }
 
         // Window Loop
@@ -180,10 +186,19 @@ int main() {
 
         // Eye Tracking Loop
         UpdateGaze(beam_api.get(), listener, shared_state);
-        if (eye_tracking_running) {
+        if (shared_state.eye_tracking_running) {
             UpdateEyeTracking(shared_state);
         }
 
+        if (shared_state.quit_requested) {
+            if (main_window && main_window->WindowIsOpen()) {
+                main_window->CloseWindow();
+            }
+            if (overlay_window && overlay_window->WindowIsOpen()) {
+                overlay_window->CloseWindow();
+            }
+            break;
+        }
     }
 
     // Un-Register Global Hotkeys (Windows Only)

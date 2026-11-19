@@ -20,6 +20,11 @@ OverlayWindow::~OverlayWindow() {
 
 void OverlayWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
+    if (m_target_id != 0 && m_target_id == GetWindowID()) {
+        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED || event.type == SDL_EVENT_QUIT) {
+            m_shared_state->quit_requested = true;
+        }
+    }
 }
 
 void OverlayWindow::Update() {

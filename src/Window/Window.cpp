@@ -88,9 +88,17 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 
         ImGui::StyleColorsDark();
 
-        // Load Custom Font Todo: Move this
-        m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF("assets/maple-mono.ttf", 60.0f, nullptr, m_imgui_io->Fonts->GetGlyphRangesDefault());
+        // Load Custom Fonts Todo: Move this
+        m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF(
+            "assets/maple-mono.ttf", 60.0f, nullptr, m_imgui_io->Fonts->GetGlyphRangesDefault()
+        );
         IM_ASSERT(m_maple_sans != nullptr);
+
+        m_ui_font = m_imgui_io->Fonts->AddFontFromFileTTF(
+            "assets/Inter_18pt-Regular.ttf", 18.0f, nullptr, m_imgui_io->Fonts->GetGlyphRangesDefault()
+        );
+        IM_ASSERT(m_ui_font != nullptr);
+        m_imgui_io->FontDefault = m_ui_font;
 
         ImGui_ImplSDL3_InitForOpenGL(m_window, m_context);
         ImGui_ImplOpenGL3_Init("#version 330");
@@ -98,7 +106,6 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 
     m_is_open = true;
 }
-
 
 SDL_WindowID Window::GetWindowID() const {
     if (m_window != nullptr) return SDL_GetWindowID(m_window);
@@ -137,20 +144,14 @@ void Window::HandleEvent(const SDL_Event &event) {
         ImGui_ImplSDL3_ProcessEvent(&event);
     }
 
-    SDL_WindowID target_id = 0;
-
     // Check the event applies to a window
     if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
-        event.type == SDL_EVENT_KEY_DOWN
+        event.type == SDL_EVENT_KEY_DOWN ||
+        event.type == SDL_EVENT_KEY_UP ||
+        event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+        event.type == SDL_EVENT_MOUSE_BUTTON_UP
     ) {
-        target_id = event.window.windowID;
-    }
-
-    // Parse the event
-    if (target_id != 0 && target_id == GetWindowID()) {
-        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED || event.type == SDL_EVENT_QUIT) {
-            CloseWindow();
-        }
+        m_target_id = event.window.windowID;
     }
 }
 

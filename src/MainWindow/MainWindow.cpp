@@ -53,6 +53,56 @@ MainWindow::~MainWindow() {
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
 
+    if (m_target_id != 0 && m_target_id == GetWindowID()) {
+        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED || event.type == SDL_EVENT_QUIT) {
+            m_shared_state->quit_requested = true;
+        }
+    }
+
+    // Menu Keybinds
+    if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+        const SDL_Keymod mods = SDL_GetModState();
+
+#if defined(__APPLE__)
+        const bool primary_mod = (mods & SDL_KMOD_GUI) != 0;
+        const bool has_shift   = (mods & SDL_KMOD_SHIFT) != 0;
+        const bool has_alt     = (mods & SDL_KMOD_ALT) != 0;
+        const bool has_ctrl    = (mods & SDL_KMOD_CTRL) != 0;
+        const bool plain_primary = primary_mod && !has_shift && !has_alt && !has_ctrl;
+#else
+        const bool primary_mod = ((mods & SDL_KMOD_GUI) != 0) || ((mods & SDL_KMOD_CTRL) != 0);
+        const bool has_shift   = (mods & SDL_KMOD_SHIFT) != 0;
+        const bool has_alt     = (mods & SDL_KMOD_ALT) != 0;
+        const bool plain_primary = primary_mod && !has_shift && !has_alt;
+#endif
+
+        if (plain_primary && event.key.key == SDLK_E) {
+            ExportConfig();
+            return;
+        }
+
+        if (plain_primary && event.key.key == SDLK_I) {
+            ImportConfig();
+            return;
+        }
+
+        if (primary_mod && has_alt && !has_shift) {
+            switch (event.key.key) {
+                case SDLK_1: LoadPreset(1); break;
+                case SDLK_2: LoadPreset(2); break;
+                case SDLK_3: LoadPreset(3); break;
+                case SDLK_4: LoadPreset(4); break;
+                default: break;
+            }
+        }
+
+        if (plain_primary && event.key.key == SDLK_Q) {
+            m_shared_state->quit_requested = true;
+            return;
+        }
+    }
+
+    // Mouse Events
     if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
         m_left_mouse_pressed = true;
         m_mouse_press_pos = { static_cast<float>(event.motion.x), static_cast<float>(event.motion.y) };
@@ -89,16 +139,19 @@ void MainWindow::HandleEvent(const SDL_Event &event) {
 void MainWindow::Update() {
     Window::Update();
 
+    ProcessPendingImport();
     SDL_GetMouseState(&m_mouse_current_pos.x, &m_mouse_current_pos.y);
     UpdateMonitor();
 }
 
 
 void MainWindow::DrawUI() {
+    DrawMenuBar();
 
+    ImGui::PushFont(m_maple_sans);
     ImGuiViewport* viewport = ImGui::GetMainViewport();
-    m_window_pos = viewport->Pos;
-    m_window_size = viewport->Size;
+    m_window_pos  = viewport->WorkPos;
+    m_window_size = viewport->WorkSize;
 
     m_window_flags =
         ImGuiWindowFlags_NoTitleBar |
@@ -113,9 +166,184 @@ void MainWindow::DrawUI() {
     DrawTopPanel();
     DrawMonitorPanel();
 
+    ImGui::PopFont();
     ImGui::PopStyleColor();
 }
 
+// --- Menu Bar ---
+void MainWindow::DrawMenuBar() {
+    if (ImGui::BeginMainMenuBar()) {
+        ImGui::PushFont(m_ui_font);
+
+        if (ImGui::BeginMenu("File")) {
+            if (ImGui::MenuItem("Import Config", GetNormalisedShortcut("I", ModifierKey::Super))) ImportConfig();
+            if (ImGui::MenuItem("Export Config", GetNormalisedShortcut("E", ModifierKey::Super))) ExportConfig();
+
+            ImGui::Separator();
+
+            if (ImGui::BeginMenu("Load Preset")) {
+                if (ImGui::MenuItem("Preset 1", GetNormalisedShortcut("1", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(1);
+                if (ImGui::MenuItem("Preset 2", GetNormalisedShortcut("2", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(2);
+                if (ImGui::MenuItem("Preset 3", GetNormalisedShortcut("3", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(3);
+                if (ImGui::MenuItem("Preset 4", GetNormalisedShortcut("4", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(4);
+                ImGui::EndMenu();
+            }
+
+            ImGui::Separator();
+
+            if (ImGui::MenuItem("Quit", GetNormalisedShortcut("Q", ModifierKey::Super))) {
+                m_shared_state->quit_requested = true;
+            }
+
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Window")) {
+            if (ImGui::MenuItem("Toggle Overlay", GetNormalisedShortcut("O", ModifierKey::Alt | ModifierKey::Shift))) {
+                m_shared_state->show_overlay = !m_shared_state->show_overlay;
+            }
+
+            if (ImGui::MenuItem("Toggle Tracking", GetNormalisedShortcut("T", ModifierKey::Alt | ModifierKey::Shift))) {
+                m_shared_state->eye_tracking_running = !m_shared_state->eye_tracking_running;
+            }
+
+            ImGui::EndMenu();
+        }
+
+        ImGui::PopFont();
+        ImGui::EndMainMenuBar();
+    }
+}
+
+const char* MainWindow::GetNormalisedShortcut(std::string key, ModifierKey modifier) {
+    static thread_local std::string out;
+    out.clear();
+
+    auto append_part = [&](const char* part) {
+        if (!out.empty()) {
+            out += "+";
+        }
+        out += part;
+    };
+
+#if defined(__APPLE__)
+    if (HasModifier(modifier, ModifierKey::Super))  append_part("Cmd");
+    if (HasModifier(modifier, ModifierKey::Alt))    append_part("Option");
+    if (HasModifier(modifier, ModifierKey::Shift))  append_part("Shift");
+    if (HasModifier(modifier, ModifierKey::Ctrl))   append_part("Ctrl");
+#elif defined(_WIN32)
+    if (HasModifier(modifier, ModifierKey::Ctrl))  append_part("Ctrl");
+    if (HasModifier(modifier, ModifierKey::Alt))   append_part("Alt");
+    if (HasModifier(modifier, ModifierKey::Shift)) append_part("Shift");
+    if (HasModifier(modifier, ModifierKey::Super)) append_part("Windows");
+#else
+    if (HasModifier(modifier, ModifierKey::Ctrl))  append_part("Ctrl");
+    if (HasModifier(modifier, ModifierKey::Alt))   append_part("Alt");
+    if (HasModifier(modifier, ModifierKey::Shift)) append_part("Shift");
+    if (HasModifier(modifier, ModifierKey::Super)) append_part("Super");
+#endif
+
+    if (!key.empty()) {
+        if (key.size() == 1 && key[0] >= 'a' && key[0] <= 'z') {
+            key[0] = static_cast<char>(key[0] - ('a' - 'A'));
+        }
+        append_part(key.c_str());
+    }
+
+    return out.c_str();
+}
+
+void MainWindow::ImportConfig() {
+    std::cout << "Import Config" << std::endl;
+
+    static const SDL_DialogFileFilter filters[] = {
+        { "Text Config", "txt" },
+        { "All Files", "*" }
+    };
+
+    SDL_ShowOpenFileDialog(
+        [](void* userdata, const char* const* filelist, int filter) {
+            auto* self = static_cast<MainWindow*>(userdata);
+            if (!self || !filelist || !filelist[0]) {
+                return;
+            }
+
+            std::lock_guard<std::mutex> lock(self->m_dialog_mutex);
+            self->m_pending_import_path = filelist[0];
+        },
+        this,
+        m_window,
+        filters,
+        SDL_arraysize(filters),
+        nullptr,
+        false
+    );
+}
+
+void MainWindow::ProcessPendingImport() {
+    std::string chosen_path;
+    {
+        std::lock_guard<std::mutex> lock(m_dialog_mutex);
+        if (!m_pending_import_path.has_value()) {
+            return;
+        }
+        chosen_path = *m_pending_import_path;
+        m_pending_import_path.reset();
+    }
+
+    if (!m_shared_state) return;
+
+    FileIO::SetConfigPath(chosen_path);
+    AppConfig config = FileIO::LoadConfig();
+
+    m_shared_state->key_binds = config.key_binds;
+    m_shared_state->trigger_boxes = config.trigger_boxes;
+
+    m_selected_key_indexes.clear();
+    LoadExistingKeyBinds();
+
+    m_trigger_boxes.clear();
+    LoadExistingTriggerBoxes();
+}
+
+
+void MainWindow::ExportConfig() {
+    std::cout << "Export Config" << std::endl;
+}
+
+void MainWindow::LoadPreset(int preset) {
+    std::cout << "Load Preset " << preset << std::endl;
+    std::string preset_path = "assets/presets/";
+
+    switch (preset) {
+        case 1: preset_path += "preset_01.txt"; break;
+        case 2: preset_path += "preset_02.txt"; break;
+        case 3: preset_path += "preset_03.txt"; break;
+        case 4: preset_path += "preset_04.txt"; break;
+        default: preset_path = "error";
+    }
+
+    if (preset_path == "error") {
+        std::cerr << "Preset " << preset << " not found!" << std::endl;
+        return;
+    }
+
+    FileIO::SetConfigPath(preset_path);
+    AppConfig config = FileIO::LoadConfig();
+
+    m_shared_state->key_binds = config.key_binds;
+    m_shared_state->trigger_boxes = config.trigger_boxes;
+
+    m_selected_key_indexes.clear();
+    LoadExistingKeyBinds();
+
+    m_trigger_boxes.clear();
+    LoadExistingTriggerBoxes();
+}
+
+
+
+// --- Panels ---
 void MainWindow::DrawKeybindPanel() {
     ImGui::SetNextWindowPos(ImVec2(m_window_pos.x + m_window_size.x - m_right_panel_width, m_window_pos.y));
     ImGui::SetNextWindowSize(ImVec2(m_right_panel_width, m_window_size.y));
@@ -194,8 +422,6 @@ void MainWindow::DrawTriggerBoxes(ImDrawList* draw_list) const {
 }
 
 void MainWindow::DrawCurrentBox(ImDrawList *draw_list) {
-    std::cout << "Drawing current box" << std::endl;
-
     m_legal_placement = true;
     ImU32 curr_colour = IM_COL32(255, 0, 255, 255);
     Vector2 current_end_pos = Math::ClampInside(m_mouse_current_pos, m_monitor_params);
@@ -242,6 +468,7 @@ void MainWindow::UpdateMonitor() {
 
 // --- State Loading / Saving ---
 void MainWindow::LoadExistingTriggerBoxes() {
+    int i = 0;
     for (const auto& current : m_shared_state->trigger_boxes) {
         float x1 = (current.start_pos.x * m_monitor_scale_factor) + m_monitor_params.x;
         float y1 = (current.start_pos.y * m_monitor_scale_factor) + m_monitor_params.y;

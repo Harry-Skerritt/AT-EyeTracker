@@ -53,7 +53,11 @@ protected:
     bool m_is_sub_window = false;
     bool m_is_transparent = false;
 
+    SDL_WindowID m_target_id = 0;
+
     ImFont* m_maple_sans;
+    ImFont* m_ui_font;
+
 
 };
 
