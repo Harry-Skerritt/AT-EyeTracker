@@ -35,6 +35,19 @@ private:
     SharedState* m_shared_state;
     EyeTracker* m_eye_tracker = nullptr;
 
+    // Cursors
+    SDL_Cursor* m_crosshair_cursor = nullptr;
+    SDL_Cursor* m_not_allowed_cursor = nullptr;
+    SDL_Cursor* m_default_cursor = nullptr;
+
+    // Mouse Functionality
+    bool m_left_mouse_pressed = false;
+    Vector2 m_mouse_press_pos = { 0.0f, 0.0f };
+    Vector2 m_mouse_current_pos = { 0.0f, 0.0f };
+    Vector2 m_mouse_release_pos = { 0.0f, 0.0f };
+
+    void ResetMouse();
+
     // Panel Setup
     ImVec2 m_window_pos;
     ImVec2 m_window_size;
@@ -46,7 +59,7 @@ private:
 
     void DrawKeybindPanel();
     void DrawTopPanel() const;
-    void DrawMonitorPanel() const;
+    void DrawMonitorPanel();
 
 
     // --- Keybinds Panel ---
@@ -61,12 +74,21 @@ private:
     PosSize m_monitor_params = { 0, 0, 0, 0 };
     float m_monitor_scale_factor = 0.4f;
 
+    ImDrawList* m_monitor_draw_list = nullptr;
     std::vector<BoundingBox> m_trigger_boxes;
+    bool m_legal_placement = false;
+    bool m_should_draw_curr_box = false;
+
     void LoadExistingTriggerBoxes();
+    void DrawCurrentBox(ImDrawList* draw_list);
+    void UpdateMonitor();
     void DrawTriggerBoxes(ImDrawList* draw_list) const;
+
 
     // --- Other ---
     void CompileAndSaveConfig() const;
+    bool IsInsideAnyTriggerBox(const Vector2& pos) const;
+    int GetClickedBox (const Vector2& pos) const;
 };
 
 

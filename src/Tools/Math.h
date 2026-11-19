@@ -36,6 +36,24 @@ namespace Math {
         return IsInside(float_point, bounds);
     }
 
+    static Vector2 ClampInside(const Vector2 point, const PosSize bounds) {
+        Vector2 clamped_point = point;
+        if (point.x < bounds.x) {
+            clamped_point.x = bounds.x;
+        }
+        if (point.y < bounds.y) {
+            clamped_point.y = bounds.y;
+        }
+        if (point.x > (bounds.x + bounds.w)) {
+            clamped_point.x = bounds.x + bounds.w;
+        }
+        if (point.y > (bounds.y + bounds.h)) {
+            clamped_point.y = bounds.y + bounds.h;
+        }
+
+        return clamped_point;
+    }
+
 }
 
 #endif //MATH_H
