@@ -12,32 +12,9 @@ OcuKey is an app designed to act as an interface for the [Beam Eye Tracker](http
 
 It allows the eyes to act as an input device and trigger certain keybinds within video games and other applications.
 
-## Download OcuKey Below
-
-<div style="display: inline-flex; gap: 16px;">
-    <a href="https://github.com/Harry-Skerritt/AT-EyeTracker/releases/tag/v0.1.0" style="display:   inline-flex; flex-direction: row; align-items: center; gap: 8px; background-color: #aaa; padding:   8px; border-radius: 16px; text-decoration: none; color: #000; font-family: system-ui">
-      <img src="https://cdn-icons-png.flaticon.com/256/2/2235.png" alt="Apple logo" width="20" height="20">
-      MacOS (Apple Silicon)
-  </a>
-
-  <a href="https://github.com/Harry-Skerritt/AT-EyeTracker/releases/tag/v0.1.0" style="display: inline-flex; flex-direction: row; align-items: center; gap: 8px; background-color: #aaa; padding: 8px; border-radius: 16px; text-decoration: none; color: #000; font-family: system-ui">
-      <img src="https://icones.pro/wp-content/uploads/2021/06/icone-windows-noir.png" alt="Windows logo" width="20" height="20">
-      Windows
-  </a>
-</div>
-
-
-## Demonstration
-
-<video width="640" controls>
-  <source src="https://media.harryskerritt.co.uk/videos/OcuKey_Minecraft_Test_03052025.webm" type="video/webm">
-</video>
-
-
 ## Requirements
 
 Requires Beam Eye Tracker >= 2.6.11 to be installed, and signed in.
-
 
 ## Keybinds
 Below are global keybinds which can be used to interface with OcuKey even in a game.
