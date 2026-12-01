@@ -8,10 +8,7 @@
 #if defined(__APPLE__)
 struct SDL_Window;
 
-extern "C" {
-    void SetMainWindowLevel(SDL_Window* window, bool overlay_shown);
-}
-
+void SetMainWindowLevel(SDL_Window* window, bool overlay_shown);
 #endif
 
 #endif //MACHELPERS_H
