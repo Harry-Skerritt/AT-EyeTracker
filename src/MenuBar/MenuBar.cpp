@@ -8,7 +8,10 @@
 #include "../MainWindow/MainWindow.h"
 
 MenuBar::MenuBar(SharedState *shared_state, MainWindow* main_window)
-    : m_shared_state(shared_state), m_main_window(main_window) { }
+    : m_shared_state(shared_state), m_main_window(main_window)
+{
+    InitialisePresets();
+}
 
 void MenuBar::Update() {
     ProcessPendingImport();
@@ -55,10 +58,10 @@ void MenuBar::HandleEvents(const SDL_Event &event) {
         // Load Presets Cmd+Alt+{index}
         if (primary_mod && has_alt && !has_shift) {
             switch (event.key.key) {
-                case SDLK_1: LoadPreset(1); break;
-                case SDLK_2: LoadPreset(2); break;
-                case SDLK_3: LoadPreset(3); break;
-                case SDLK_4: LoadPreset(4); break;
+                case SDLK_1: LoadPreset(0); break;
+                case SDLK_2: LoadPreset(1); break;
+                case SDLK_3: LoadPreset(2); break;
+                case SDLK_4: LoadPreset(3); break;
                 default: break;
             }
         }
@@ -93,10 +96,22 @@ void MenuBar::DrawMenuBar(ImFont* m_ui_font) {
             ImGui::Separator();
 
             if (ImGui::BeginMenu("Load Preset")) {
-                if (ImGui::MenuItem("Preset 1", GetNormalisedShortcut("1", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(1);
-                if (ImGui::MenuItem("Preset 2", GetNormalisedShortcut("2", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(2);
-                if (ImGui::MenuItem("Preset 3", GetNormalisedShortcut("3", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(3);
-                if (ImGui::MenuItem("Preset 4", GetNormalisedShortcut("4", ModifierKey::Super | ModifierKey::Alt))) LoadPreset(4);
+
+                for (size_t i = 0; i < m_preset_files.size(); ++i) {
+                    const std::string index_str = std::to_string(i + 1);
+                    const std::string title_str = "Preset " + index_str;
+
+                    const char* shortcut = nullptr;
+                    std::string shortcut_str;
+                    if (i < 9) {
+                        shortcut_str = GetNormalisedShortcut(index_str.c_str(), ModifierKey::Super | ModifierKey::Alt);
+                        shortcut = shortcut_str.c_str();
+                    }
+
+                    if (ImGui::MenuItem(title_str.c_str(), shortcut)) {
+                        LoadPreset(static_cast<int>(i));
+                    }
+                }
                 ImGui::EndMenu();
             }
 
@@ -149,7 +164,10 @@ void MenuBar::ContinuePendingAction() {
 
 // New
 void MenuBar::NewConfig() {
-    std::cout << "New Config..." << std::endl;
+#ifdef DEBUG_MODE
+    std::cout << "Creating New Config..." << std::endl;
+#endif
+
     if (!m_shared_state) return;
 
     if (m_shared_state->unsaved) {
@@ -169,14 +187,17 @@ void MenuBar::ApplyNewConfig() {
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 
     m_shared_state->can_edit = true;
-    m_shared_state->unsaved = true;
+    m_shared_state->unsaved = false;
 }
 
 
 
 // Import Config
 void MenuBar::ImportConfig() {
-    std::cout << "Import Config" << std::endl;
+#ifdef DEBUG_MODE
+    std::cout << "Importing Config..." << std::endl;
+#endif
+
     if (!m_shared_state) return;
 
     if (m_shared_state->unsaved) {
@@ -219,7 +240,10 @@ void MenuBar::SaveConfig() {
 }
 
 void MenuBar::ExportConfig() {
-    std::cout << "Export Config" << std::endl;
+#ifdef DEBUG_MODE
+    std::cout << "Exporting Config..." << std::endl;
+#endif
+
     OpenFileDialogue(false);
 }
 
@@ -274,8 +298,26 @@ void MenuBar::ProcessPendingExport() {
 }
 
 // Presets
+void MenuBar::InitialisePresets() {
+    for (const auto& entry : std::filesystem::directory_iterator(m_preset_path)) {
+        if (entry.exists() && !entry.is_directory()) {
+            if (entry.path().extension() == ".okc") {
+                std::string filename = entry.path().filename().string();
+                m_preset_files.push_back(filename);
+#ifdef DEBUG_MODE
+                std::cout << "Found Preset File: " << filename << std::endl;
+#endif
+            }
+        }
+    }
+}
+
+
 void MenuBar::LoadPreset(int preset) {
+#ifdef DEBUG_MODE
     std::cout << "Load Preset " << preset << std::endl;
+#endif
+
     if (!m_shared_state) return;
 
     if (m_shared_state->unsaved) {
@@ -288,14 +330,10 @@ void MenuBar::LoadPreset(int preset) {
 }
 
 void MenuBar::ApplyLoadPreset(int preset) const {
-    std::string preset_path = "assets/presets/";
+    std::string preset_path = "error";
 
-    switch (preset) {
-        case 1: preset_path += "preset_01.okc"; break;
-        case 2: preset_path += "preset_02.okc"; break;
-        case 3: preset_path += "preset_03.okc"; break;
-        case 4: preset_path += "preset_04.okc"; break;
-        default: preset_path = "error";
+    if (preset >= 0 && preset <= m_preset_files.size()) {
+        preset_path = m_preset_path + m_preset_files[preset];
     }
 
     if (preset_path == "error") {
@@ -316,7 +354,34 @@ void MenuBar::ApplyLoadPreset(int preset) const {
 
 
 void MenuBar::SavePreset() {
+#ifdef DEBUG_MODE
+    std::cout << "Saving Preset..." << std::endl;
+#endif
 
+    int next_preset = m_preset_files.size() + 1;
+    std::string preset_file_name = "preset_" + std::format("{:02d}", next_preset) + ".okc";
+    std::string chosen_path = m_preset_path + preset_file_name;
+    m_preset_files.push_back(preset_file_name);
+
+#ifdef DEBUG_MODE
+    std::cout << "New Preset Name: " << chosen_path << std::endl;
+#endif
+
+    if (!m_shared_state) {
+        m_from_save_modal = false;
+        m_pending_action = {};
+        return;
+    }
+
+    m_shared_state->unsaved = false;
+
+    AppConfig config;
+    config.key_binds = m_shared_state->key_binds;
+    config.trigger_boxes = m_shared_state->trigger_boxes;
+    config.can_edit = false;
+
+    FileIO::SetConfigPath(chosen_path);
+    FileIO::SaveConfig(config);
 }
 
 

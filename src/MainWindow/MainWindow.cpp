@@ -157,7 +157,7 @@ void MainWindow::RenderSavePopup() {
             ? "You have unsaved changes. Save before quitting?"
             : "You have unsaved changes. Save before continuing?";
 
-        ImGui::Text(label_text);
+        ImGui::Text("%s", label_text);
         ImGui::Separator();
 
         const char* button_1_name = m_shared_state->pending_quit ? "Save & Quit" : "Save";

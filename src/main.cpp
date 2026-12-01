@@ -73,7 +73,9 @@ void UpdateEyeTracking(const SharedState& shared_state) {
 }
 
 int main() {
+#ifdef DEBUG_MODE
     LogPlatform();
+#endif
 
     // SDL Init
     if (!SDL_Init(SDL_INIT_VIDEO)) {

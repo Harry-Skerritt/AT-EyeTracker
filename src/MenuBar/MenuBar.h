@@ -53,6 +53,7 @@ private:
     void ProcessPendingExport();
 
     // Presets
+    void InitialisePresets();
     void SavePreset();
     void LoadPreset(int index);
     void ApplyLoadPreset(int index) const;
@@ -65,6 +66,10 @@ private:
     std::mutex m_dialogue_mutex;
     std::optional<std::string> m_pending_import_path;
     std::optional<std::string> m_pending_export_path;
+
+    std::string m_preset_path = "assets/presets/";
+    std::vector<std::string> m_preset_files;
+
     bool m_dialogue_is_input = false;
     bool m_from_save_modal = false;
     PendingAction m_pending_action;

@@ -214,6 +214,7 @@ void DynamicTriggers::RegisterNewTrigger(Vector2 tl, Vector2 br) {
     if (m_shared_state) {
         SDL_Keycode default_key = m_key_list.empty() ? SDLK_UNKNOWN : m_key_list.front().keycode;
         m_shared_state->key_binds.push_back(default_key);
+        m_shared_state->unsaved = true;
     }
 
     CompileAndSaveConfig();
