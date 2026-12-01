@@ -11,9 +11,6 @@
 MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker)
     : Window(title, size, true), m_shared_state(shared_state), m_eye_tracker(eye_tracker)
 {
-
-
-
     // Draw Var Setup
     m_screen_size = ScreenHelpers::GetScreenSize();
     if (m_screen_size.x == -1 || m_screen_size.y == -1) {
@@ -83,6 +80,14 @@ void MainWindow::DrawUI() {
     DrawMonitorPanel();
 
     ImGui::PopFont();
+
+    if (m_shared_state && m_shared_state->open_save_modal) {
+        ImGui::OpenPopup("Unsaved Changes");
+        m_shared_state->open_save_modal = false;
+        m_shared_state->in_modal = true;
+    }
+
+    RenderSavePopup();
     ImGui::PopStyleColor();
 }
 
@@ -134,4 +139,47 @@ void MainWindow::DrawMonitorPanel() {
     m_monitor_triggers->DrawCurrentBox(m_monitor_draw_list);
 
     ImGui::End();
+}
+
+// --- Popups ---
+void MainWindow::RenderSavePopup() {
+    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+
+    if (ImGui::BeginPopupModal("Unsaved Changes", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        if (!m_shared_state) {
+            ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+            return;
+        }
+
+        const char* label_text = m_shared_state->pending_quit
+            ? "You have unsaved changes. Save before quitting?"
+            : "You have unsaved changes. Save before continuing?";
+
+        ImGui::Text(label_text);
+        ImGui::Separator();
+
+        const char* button_1_name = m_shared_state->pending_quit ? "Save & Quit" : "Save";
+        if (ImGui::Button(button_1_name, ImVec2(120, 0))) {
+            if (m_menu_bar) m_menu_bar->SaveConfig();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Discard", ImVec2(120, 0))) {
+            m_shared_state->unsaved = false;
+            m_shared_state->in_modal = false;
+            if (m_shared_state->pending_quit) m_shared_state->quit_requested = true;
+            ImGui::CloseCurrentPopup();
+            if (m_menu_bar) m_menu_bar->ContinuePendingAction();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+            m_shared_state->in_modal = false;
+            m_shared_state->pending_quit = false;
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup();
+    }
 }

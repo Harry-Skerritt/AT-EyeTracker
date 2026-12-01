@@ -94,7 +94,8 @@ void DynamicTriggers::Update() {
         return;
     }
 
-    SDL_SetCursor(m_crosshair_cursor);
+    if (m_shared_state->can_edit) SDL_SetCursor(m_crosshair_cursor);
+    if (m_shared_state->in_modal) SDL_SetCursor(m_default_cursor);
 
     if (m_left_mouse_pressed && Math::IsInside(m_mouse_press_pos, m_monitor_params)) {
         if (BoxHelpers::IsInsideAnyTriggerBox(m_mouse_press_pos, m_trigger_boxes)) {
@@ -107,6 +108,8 @@ void DynamicTriggers::Update() {
 }
 
 void DynamicTriggers::HandleEvents(const SDL_Event &event) {
+    if (!m_shared_state->can_edit || m_shared_state->in_modal) return;
+
     if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
         m_left_mouse_pressed = true;
         m_mouse_press_pos = { static_cast<float>(event.motion.x), static_cast<float>(event.motion.y) };

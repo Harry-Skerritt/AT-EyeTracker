@@ -114,13 +114,14 @@ int main() {
 
 
     // Config Setup
-    FileIO::SetConfigPath("assets/config.okc");
+    FileIO::SetConfigPath("assets/default_config.okc");
     AppConfig config = FileIO::LoadConfig();
 
     // Setup Shared State
     SharedState shared_state;
     shared_state.key_binds = config.key_binds;
     shared_state.trigger_boxes = config.trigger_boxes;
+    shared_state.can_edit = config.can_edit;
 
     // Window Initialiser
     std::unique_ptr<MainWindow> main_window;
@@ -191,15 +192,18 @@ int main() {
         }
 
         if (shared_state.quit_requested) {
-            if (main_window && main_window->WindowIsOpen()) {
-                main_window->CloseWindow();
+            shared_state.quit_requested = false;
+            if (shared_state.unsaved) {
+                shared_state.open_save_modal = true;
+                shared_state.pending_quit = true;
+            } else {
+                if (main_window && main_window->WindowIsOpen()) main_window->CloseWindow();
+                if (overlay_window && overlay_window->WindowIsOpen()) overlay_window->CloseWindow();
+                break;
             }
-            if (overlay_window && overlay_window->WindowIsOpen()) {
-                overlay_window->CloseWindow();
-            }
-            break;
         }
     }
+
 
     // Un-Register Global Hotkeys (Windows Only)
 #if defined(_WIN32)

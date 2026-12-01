@@ -12,6 +12,18 @@
 
 class MainWindow;
 
+enum class PendingActionType {
+    None,
+    NewConfig,
+    ImportConfig,
+    LoadPreset
+};
+
+struct PendingAction {
+    PendingActionType type = PendingActionType::None;
+    int preset_id = 0;
+};
+
 class MenuBar {
 public:
     MenuBar(SharedState* shared_state, MainWindow* main_window);
@@ -21,9 +33,16 @@ public:
     void HandleEvents(const SDL_Event &event);
     void DrawMenuBar(ImFont* m_ui_font);
 
+    void SaveConfig();
+    void ContinuePendingAction();
+
 private:
     SharedState* m_shared_state = nullptr;
     MainWindow* m_main_window = nullptr;
+
+    // New
+    void NewConfig();
+    void ApplyNewConfig();
 
     // Import Settings
     void ImportConfig();
@@ -36,6 +55,7 @@ private:
     // Presets
     void SavePreset();
     void LoadPreset(int index);
+    void ApplyLoadPreset(int index) const;
 
     void OpenFileDialogue(
         bool is_input,
@@ -46,6 +66,8 @@ private:
     std::optional<std::string> m_pending_import_path;
     std::optional<std::string> m_pending_export_path;
     bool m_dialogue_is_input = false;
+    bool m_from_save_modal = false;
+    PendingAction m_pending_action;
 };
 
 

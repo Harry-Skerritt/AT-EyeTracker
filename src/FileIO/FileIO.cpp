@@ -23,7 +23,11 @@ bool FileIO::SetConfigPath(const std::string &path) {
     return false;
 }
 
+std::string FileIO::GetCurrentConfigPath() { return m_file_path.string(); }
+
 bool FileIO::SaveConfig(const AppConfig &config) {
+    if (!config.can_edit) return false;
+
     std::ofstream config_file(m_file_path);
 
     if (!config_file.is_open()) {
@@ -44,6 +48,10 @@ bool FileIO::SaveConfig(const AppConfig &config) {
         config_file << i << ": " << config.key_binds[i] << "\n";
     }
 
+    config_file << "\nCAN_EDIT" << std::endl;
+    if (config.can_edit) config_file << "TRUE" << std::endl;
+    else config_file << "FALSE" << std::endl;
+
     config_file.close();
     return true;
 }
@@ -62,7 +70,7 @@ AppConfig FileIO::LoadConfig() {
     config.trigger_boxes.clear();
     config.key_binds.clear();
 
-    enum class Section { NONE, TRIGGER_BOXES, KEY_BINDS };
+    enum class Section { NONE, TRIGGER_BOXES, KEY_BINDS, CAN_EDIT };
     Section current_section = Section::NONE;
 
     std::string line;
@@ -75,6 +83,10 @@ AppConfig FileIO::LoadConfig() {
         }
         if (line == "KEY_BINDS") {
             current_section = Section::KEY_BINDS;
+            continue;
+        }
+        if (line == "CAN_EDIT") {
+            current_section = Section::CAN_EDIT;
             continue;
         }
 
@@ -96,6 +108,13 @@ AppConfig FileIO::LoadConfig() {
             std::stringstream ss(line);
             if (ss >> id >> colon >> key_code) {
                 config.key_binds.push_back(key_code);
+            }
+        }
+        else if (current_section == Section::CAN_EDIT) {
+            if (line == "TRUE" || line == "true" || line == "1") {
+                config.can_edit = true;
+            } else if (line == "FALSE" || line == "false" || line == "0") {
+                config.can_edit = false;
             }
         }
     }

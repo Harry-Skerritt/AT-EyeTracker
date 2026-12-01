@@ -34,6 +34,12 @@ void MenuBar::HandleEvents(const SDL_Event &event) {
         const bool plain_primary = primary_mod && !has_shift && !has_alt;
 #endif
 
+        // New Config = Cmd+N
+        if (plain_primary && event.key.key == SDLK_N) {
+            NewConfig();
+            return;
+        }
+
         // Config Export = Cmd+E
         if (plain_primary && event.key.key == SDLK_E) {
             ExportConfig();
@@ -77,6 +83,10 @@ void MenuBar::DrawMenuBar(ImFont* m_ui_font) {
         ImGui::PushFont(m_ui_font);
 
         if (ImGui::BeginMenu("File")) {
+            if (ImGui::MenuItem("New Config", GetNormalisedShortcut("N", ModifierKey::Super))) NewConfig();
+
+            ImGui::Separator();
+
             if (ImGui::MenuItem("Import Config", GetNormalisedShortcut("I", ModifierKey::Super))) ImportConfig();
             if (ImGui::MenuItem("Export Config", GetNormalisedShortcut("E", ModifierKey::Super))) ExportConfig();
 
@@ -118,9 +128,63 @@ void MenuBar::DrawMenuBar(ImFont* m_ui_font) {
     }
 }
 
+void MenuBar::ContinuePendingAction() {
+    PendingAction action = m_pending_action;
+    m_pending_action = {};
+
+    switch (action.type) {
+        case PendingActionType::NewConfig:
+            ApplyNewConfig();
+            break;
+        case PendingActionType::ImportConfig:
+            OpenFileDialogue(true);
+            break;
+        case PendingActionType::LoadPreset:
+            ApplyLoadPreset(action.preset_id);
+            break;
+        default: break;
+    }
+}
+
+
+// New
+void MenuBar::NewConfig() {
+    std::cout << "New Config..." << std::endl;
+    if (!m_shared_state) return;
+
+    if (m_shared_state->unsaved) {
+        m_pending_action = { PendingActionType::NewConfig, 0 };
+        m_shared_state->open_save_modal = true;
+        return;
+    }
+
+    ApplyNewConfig();
+}
+
+void MenuBar::ApplyNewConfig() {
+    m_shared_state->key_binds.clear();
+    m_shared_state->trigger_boxes.clear();
+
+    m_main_window->m_monitor_triggers->LoadKeyBinds();
+    m_main_window->m_monitor_triggers->LoadTriggerBoxes();
+
+    m_shared_state->can_edit = true;
+    m_shared_state->unsaved = true;
+}
+
+
+
 // Import Config
 void MenuBar::ImportConfig() {
     std::cout << "Import Config" << std::endl;
+    if (!m_shared_state) return;
+
+    if (m_shared_state->unsaved) {
+        m_pending_action = { PendingActionType::ImportConfig, 0 };
+        m_shared_state->open_save_modal = true;
+        return;
+    }
+
     OpenFileDialogue(true);
 }
 
@@ -142,12 +206,18 @@ void MenuBar::ProcessPendingImport() {
 
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
+    m_shared_state->can_edit = config.can_edit;
 
     m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
 // Export Config
+void MenuBar::SaveConfig() {
+    m_from_save_modal = true;
+    ExportConfig();
+}
+
 void MenuBar::ExportConfig() {
     std::cout << "Export Config" << std::endl;
     OpenFileDialogue(false);
@@ -164,23 +234,60 @@ void MenuBar::ProcessPendingExport() {
         m_pending_export_path.reset();
     }
 
-    if (!m_shared_state) return;
+    if (!m_shared_state) {
+        m_from_save_modal = false;
+        m_pending_action = {};
+        return;
+    }
+
     std::filesystem::path out_path(chosen_path);
     if (!out_path.has_extension()) {
-        out_path += ".txt";
+        out_path += ".okc";
     }
 
     AppConfig config;
     config.key_binds = m_shared_state->key_binds;
     config.trigger_boxes = m_shared_state->trigger_boxes;
+    config.can_edit = m_shared_state->can_edit;
 
     FileIO::SetConfigPath(out_path.string());
-    FileIO::SaveConfig(config);
+    const bool saved = FileIO::SaveConfig(config);
+
+    if (m_from_save_modal) {
+        m_from_save_modal = false;
+        if (saved) {
+            m_shared_state->unsaved = false;
+            m_shared_state->in_modal = false;
+
+            if (m_shared_state->pending_quit) {
+                m_shared_state->quit_requested = true;
+                m_pending_action = {};
+            } else {
+                ContinuePendingAction();
+            }
+        } else {
+            m_pending_action = {};
+            m_shared_state->in_modal = false;
+            m_shared_state->pending_quit = false;
+        }
+    }
 }
 
 // Presets
 void MenuBar::LoadPreset(int preset) {
     std::cout << "Load Preset " << preset << std::endl;
+    if (!m_shared_state) return;
+
+    if (m_shared_state->unsaved) {
+        m_pending_action = { PendingActionType::LoadPreset, preset };
+        m_shared_state->open_save_modal = true;
+        return;
+    }
+
+    ApplyLoadPreset(preset);
+}
+
+void MenuBar::ApplyLoadPreset(int preset) const {
     std::string preset_path = "assets/presets/";
 
     switch (preset) {
@@ -201,14 +308,17 @@ void MenuBar::LoadPreset(int preset) {
 
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
+    m_shared_state->can_edit = config.can_edit;
 
     m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
+
 void MenuBar::SavePreset() {
 
 }
+
 
 // Dialogue Helper
 void MenuBar::OpenFileDialogue(bool is_input, const SDL_DialogFileFilter *filters, int num_filters) {
@@ -231,12 +341,21 @@ void MenuBar::OpenFileDialogue(bool is_input, const SDL_DialogFileFilter *filter
         auto* self = static_cast<MenuBar*>(userdata);
         if (!self) return;
 
-        if (!filelist) {
-            SDL_Log("SDL file dialogue failed: %s", SDL_GetError());
+        if (!filelist || !filelist[0]) {
+            if (!filelist) {
+                SDL_Log("SDL file dialogue failed: %s", SDL_GetError());
+            }
+
+            self->m_from_save_modal = false;
+            self->m_pending_action = {};
+            if (self->m_shared_state) {
+                self->m_shared_state->in_modal = false;
+                self->m_shared_state->pending_quit = false;
+            }
             return;
         }
 
-        if (!filelist[0]) return;
+
 
         std::lock_guard<std::mutex> lock(self->m_dialogue_mutex);
         if (self->m_dialogue_is_input) self->m_pending_import_path = filelist[0];

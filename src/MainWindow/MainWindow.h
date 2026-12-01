@@ -50,6 +50,7 @@ private:
     void DrawKeybindPanel();
     void DrawTopPanel() const;
     void DrawMonitorPanel();
+    void RenderSavePopup();
 
     // --- Monitor Panel ---
     Vector2Int m_screen_size = { -1, -1 };

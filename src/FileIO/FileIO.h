@@ -15,11 +15,13 @@
 struct AppConfig {
     std::vector<BoundingBox> trigger_boxes;
     std::vector<SDL_Keycode> key_binds;
+    bool can_edit;
 };
 
 class FileIO {
 public:
     static bool SetConfigPath(const std::string &path);
+    static std::string GetCurrentConfigPath();
 
     static AppConfig LoadConfig();
     static bool SaveConfig(const AppConfig &config);
