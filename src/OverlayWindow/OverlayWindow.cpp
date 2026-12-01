@@ -56,15 +56,25 @@ void OverlayWindow::DrawUI() {
 }
 
 void OverlayWindow::DrawTriggerBoxes(ImDrawList *draw_list) const {
-    for (const auto& current : m_shared_state->trigger_boxes) {
+    for (int i = 0; i < m_shared_state->trigger_boxes.size(); i++) {
+        auto current = m_shared_state->trigger_boxes[i];
+
         float width = current.end_pos.x - current.start_pos.x;
         float height = current.end_pos.y - current.start_pos.y;
 
-        Graphics::DrawFilledRectangle(
-            draw_list,
-            current.start_pos.x, current.start_pos.y,
-            width, height,
-            Colours::trigger_box_overlay_colour, Colours::trigger_box_border_overlay_colour, 0.0f, 10.0f);
+        Graphics::DrawFilledRectangle(draw_list,
+    current.start_pos, current.end_pos,
+    Colours::trigger_box_overlay_colour, Colours::trigger_box_border_overlay_colour,
+    0.0f, 10.0f);
+
+        ImGui::PushFont(m_maple_sans);
+        std::string label = std::to_string(i+1);
+        ImVec2 text_size = ImGui::CalcTextSize(label.c_str());
+
+        float text_x = current.start_pos.x + (width - text_size.x) * 0.5f;
+        float text_y = current.start_pos.y + (height - text_size.y) * 0.5f;
+        draw_list->AddText(ImVec2(text_x, text_y), Colours::overlay_text_colour, label.c_str());
+        ImGui::PopFont();
     }
 }
 

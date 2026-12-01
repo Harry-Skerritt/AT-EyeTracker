@@ -14,6 +14,7 @@ namespace Colours {
     const static ImU32 trigger_box_overlay_colour = IM_COL32(129, 96, 159, 40);
     const static ImU32 trigger_box_border_colour = IM_COL32(77, 58, 95, 255);
     const static ImU32 trigger_box_border_overlay_colour = IM_COL32(77, 58, 95, 40);
+    const static ImU32 overlay_text_colour = IM_COL32(95, 28, 103, 128);
 }
 
 #endif //COLOURS_H

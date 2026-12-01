@@ -88,7 +88,7 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
 
         ImGui::StyleColorsDark();
 
-        // Load Custom Fonts Todo: Move this
+        // Load Custom Fonts
         m_maple_sans = m_imgui_io->Fonts->AddFontFromFileTTF(
             "assets/maple-mono.ttf", 60.0f, nullptr, m_imgui_io->Fonts->GetGlyphRangesDefault()
         );
