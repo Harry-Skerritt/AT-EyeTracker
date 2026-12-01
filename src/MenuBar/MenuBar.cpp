@@ -179,15 +179,19 @@ void MenuBar::NewConfig() {
     ApplyNewConfig();
 }
 
-void MenuBar::ApplyNewConfig() {
+void MenuBar::ApplyNewConfig() const {
     m_shared_state->key_binds.clear();
     m_shared_state->trigger_boxes.clear();
 
     m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 
+    FileIO::SetConfigPath("");
+
     m_shared_state->can_edit = true;
     m_shared_state->unsaved = false;
+    m_shared_state->preset_loaded = false;
+    m_shared_state->loaded_index = -1;
 }
 
 
@@ -228,6 +232,8 @@ void MenuBar::ProcessPendingImport() {
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
     m_shared_state->can_edit = config.can_edit;
+    m_shared_state->preset_loaded = false;
+    m_shared_state->loaded_index = -1;
 
     m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
@@ -299,17 +305,24 @@ void MenuBar::ProcessPendingExport() {
 
 // Presets
 void MenuBar::InitialisePresets() {
-    for (const auto& entry : std::filesystem::directory_iterator(m_preset_path)) {
-        if (entry.exists() && !entry.is_directory()) {
-            if (entry.path().extension() == ".okc") {
-                std::string filename = entry.path().filename().string();
-                m_preset_files.push_back(filename);
+    m_preset_files.clear();
+
+    std::error_code ec;
+    if (!std::filesystem::exists(m_preset_path, ec) || !std::filesystem::is_directory(m_preset_path, ec)) {
+        return;
+    }
+
+    for (const auto& entry : std::filesystem::directory_iterator(m_preset_path, ec)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".okc") {
+            std::string filename = entry.path().filename().string();
+            m_preset_files.push_back(filename);
 #ifdef DEBUG_MODE
-                std::cout << "Found Preset File: " << filename << std::endl;
+            std::cout << "Found Preset File: " << filename << std::endl;
 #endif
-            }
         }
     }
+
+    std::sort(m_preset_files.begin(), m_preset_files.end());
 }
 
 
@@ -332,7 +345,7 @@ void MenuBar::LoadPreset(int preset) {
 void MenuBar::ApplyLoadPreset(int preset) const {
     std::string preset_path = "error";
 
-    if (preset >= 0 && preset <= m_preset_files.size()) {
+    if (preset >= 0 && static_cast<size_t>(preset) < m_preset_files.size()) {
         preset_path = m_preset_path + m_preset_files[preset];
     }
 
@@ -347,6 +360,8 @@ void MenuBar::ApplyLoadPreset(int preset) const {
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
     m_shared_state->can_edit = config.can_edit;
+    m_shared_state->preset_loaded = true;
+    m_shared_state->loaded_index = preset;
 
     m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
@@ -374,16 +389,18 @@ void MenuBar::SavePreset() {
     }
 
     m_shared_state->unsaved = false;
+    m_shared_state->preset_loaded = true;
+    m_shared_state->loaded_index = next_preset;
 
     AppConfig config;
     config.key_binds = m_shared_state->key_binds;
     config.trigger_boxes = m_shared_state->trigger_boxes;
-    config.can_edit = false;
+    config.can_edit = true;
+    config.is_preset = true;
 
     FileIO::SetConfigPath(chosen_path);
     FileIO::SaveConfig(config);
 }
-
 
 // Dialogue Helper
 void MenuBar::OpenFileDialogue(bool is_input, const SDL_DialogFileFilter *filters, int num_filters) {

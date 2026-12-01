@@ -16,6 +16,7 @@ struct AppConfig {
     std::vector<BoundingBox> trigger_boxes;
     std::vector<SDL_Keycode> key_binds;
     bool can_edit;
+    bool is_preset;
 };
 
 class FileIO {

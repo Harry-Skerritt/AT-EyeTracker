@@ -21,6 +21,9 @@ struct SharedState {
     bool open_save_modal = false;
     bool in_modal = false;
 
+    bool preset_loaded = false;
+    int loaded_index = -1;
+
     bool is_tracking = false;
     bool show_overlay = false;
     bool eye_tracking_running = false;

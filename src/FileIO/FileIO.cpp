@@ -10,8 +10,12 @@
 std::filesystem::path FileIO::m_file_path;
 
 bool FileIO::SetConfigPath(const std::string &path) {
-    std::filesystem::path file_path = path;
+    if (path.empty()) {
+        m_file_path.clear();
+        return true;
+    }
 
+    std::filesystem::path file_path = path;
     auto parent_dir = file_path.parent_path();
 
     if (parent_dir.empty() || std::filesystem::exists(parent_dir)) {
@@ -26,7 +30,8 @@ bool FileIO::SetConfigPath(const std::string &path) {
 std::string FileIO::GetCurrentConfigPath() { return m_file_path.string(); }
 
 bool FileIO::SaveConfig(const AppConfig &config) {
-    if (!config.can_edit) return false;
+    if (m_file_path.empty()) return false;
+    if (!config.can_edit && !config.is_preset) return false;
 
     std::ofstream config_file(m_file_path);
 

@@ -42,7 +42,7 @@ private:
 
     // New
     void NewConfig();
-    void ApplyNewConfig();
+    void ApplyNewConfig() const;
 
     // Import Settings
     void ImportConfig();
