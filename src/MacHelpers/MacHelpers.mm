@@ -2,9 +2,11 @@
 // Created by Harry Skerritt on 01/12/2026.
 //
 
-#include <Cocoa/Cocoa.h>
-#include <SDL3/SDL.h>
 #include "MacHelpers.h"
+#include <Cocoa/Cocoa.h>
+#import <Foundation/Foundation.h>
+#include <SDL3/SDL.h>
+
 
 void SetMainWindowLevel(SDL_Window* window, bool overlay_shown) {
     if (!window) return;
@@ -18,5 +20,12 @@ void SetMainWindowLevel(SDL_Window* window, bool overlay_shown) {
       [ns_window orderFront:nil];
     } else {
       [ns_window setLevel:NSNormalWindowLevel];
+    }
+}
+
+void SetWorkingDir() {
+    NSString* resource_path = [[NSBundle mainBundle] resourcePath];
+    if (resource_path) {
+        [[NSFileManager defaultManager] changeCurrentDirectoryPath:resource_path];
     }
 }

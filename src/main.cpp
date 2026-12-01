@@ -23,6 +23,7 @@ void LogPlatform() {
     platform = "Windows";
 #elif defined(__APPLE__)
     platform = "Apple";
+    SetWorkingDir();
 #endif
 
     std::cout << "Platform Detected: " << platform << std::endl;
@@ -78,9 +79,7 @@ void UpdateEyeTracking(const SharedState& shared_state) {
 }
 
 int main() {
-#ifdef DEBUG_MODE
     LogPlatform();
-#endif
 
     // SDL Init
     if (!SDL_Init(SDL_INIT_VIDEO)) {

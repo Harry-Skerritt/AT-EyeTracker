@@ -9,6 +9,7 @@
 struct SDL_Window;
 
 void SetMainWindowLevel(SDL_Window* window, bool overlay_shown);
+void SetWorkingDir();
 #endif
 
 #endif //MACHELPERS_H
