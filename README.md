@@ -27,9 +27,10 @@ Below are global keybinds which can be used to interface with OcuKey even in a g
 
 Below are app-specific keybinds which can make using OcuKey easier
 
+- **SUPER+N** - Create a new config
 - **SUPER+I** - Import a saved config
-- **SUPER+E** - Export a config
-- **SUPER+ALT+P** - Save a preset
+- **SUPER+E** - Export/Save a config
+- **SUPER+ALT+P** - Save a config as a preset
 - **SUPER+ALT+1-9** Load Presets 1 through 9
 
 
