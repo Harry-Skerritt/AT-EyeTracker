@@ -146,8 +146,7 @@ void MenuBar::ProcessPendingImport() {
     m_main_window->m_selected_key_indexes.clear();
     m_main_window->LoadExistingKeyBinds();
 
-    m_main_window->m_trigger_boxes.clear();
-    m_main_window->LoadExistingTriggerBoxes();
+    m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
 // Export Config
@@ -208,8 +207,7 @@ void MenuBar::LoadPreset(int preset) {
     m_main_window->m_selected_key_indexes.clear();
     m_main_window->LoadExistingKeyBinds();
 
-    m_main_window->m_trigger_boxes.clear();
-    m_main_window->LoadExistingTriggerBoxes();
+    m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
 void MenuBar::SavePreset() {

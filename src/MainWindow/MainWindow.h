@@ -10,6 +10,8 @@
 #include <iostream>
 
 #include <SDL3/SDL.h>
+
+#include "DynamicTriggers.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 
@@ -29,28 +31,15 @@ public:
     void HandleEvent(const SDL_Event &event) override;
     void Update() override;
 
-
 protected:
     void DrawUI() override;
 
 private:
     SharedState* m_shared_state;
     EyeTracker* m_eye_tracker = nullptr;
+    DynamicTriggers* m_monitor_triggers = nullptr;
     MenuBar* m_menu_bar = nullptr;
     friend MenuBar;
-
-    // Cursors
-    SDL_Cursor* m_crosshair_cursor = nullptr;
-    SDL_Cursor* m_not_allowed_cursor = nullptr;
-    SDL_Cursor* m_default_cursor = nullptr;
-
-    // Mouse Functionality
-    bool m_left_mouse_pressed = false;
-    Vector2 m_mouse_press_pos = { 0.0f, 0.0f };
-    Vector2 m_mouse_current_pos = { 0.0f, 0.0f };
-    Vector2 m_mouse_release_pos = { 0.0f, 0.0f };
-
-    void ResetMouse();
 
     // Panel Setup
     ImVec2 m_window_pos;
@@ -65,7 +54,6 @@ private:
     void DrawTopPanel() const;
     void DrawMonitorPanel();
 
-
     // --- Keybinds Panel ---
     std::vector<KeyMapping> m_key_list;
     std::vector<const char *> m_key_name_cache;
@@ -79,20 +67,12 @@ private:
     float m_monitor_scale_factor = 0.4f;
 
     ImDrawList* m_monitor_draw_list = nullptr;
-    std::vector<BoundingBox> m_trigger_boxes;
-    bool m_legal_placement = false;
-    bool m_should_draw_curr_box = false;
-
-    void LoadExistingTriggerBoxes();
-    void DrawCurrentBox(ImDrawList* draw_list);
-    void UpdateMonitor();
-    void DrawTriggerBoxes(ImDrawList* draw_list) const;
-
+    //std::vector<BoundingBox> m_trigger_boxes;
+    //void LoadExistingTriggerBoxes();
 
     // --- Other ---
     void CompileAndSaveConfig() const;
-    bool IsInsideAnyTriggerBox(const Vector2& pos) const;
-    int GetClickedBox (const Vector2& pos) const;
+
 };
 
 

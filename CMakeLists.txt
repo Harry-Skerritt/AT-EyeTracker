@@ -42,6 +42,8 @@ set(SOURCES
         src/Window/Window.cpp
         src/MainWindow/MainWindow.h
         src/MainWindow/MainWindow.cpp
+        src/MainWindow/DynamicTriggers.h
+        src/MainWindow/DynamicTriggers.cpp
         src/OverlayWindow/OverlayWindow.h
         src/OverlayWindow/OverlayWindow.cpp
         src/EyeTracker/EyeTracker.h

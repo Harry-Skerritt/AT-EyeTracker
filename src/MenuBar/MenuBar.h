@@ -5,7 +5,7 @@
 #ifndef MENUBAR_H
 #define MENUBAR_H
 #include <mutex>
-#include "../tools/SharedState.h"
+#include "../Tools/SharedState.h"
 #include <SDL3/SDL.h>
 #include "imgui.h"
 #include "imgui_internal.h"
