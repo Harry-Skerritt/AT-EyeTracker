@@ -18,31 +18,8 @@
 #include "../EyeTracker/EyeTracker.h"
 #include "../Tools/SharedState.h"
 #include "../VirtualKeyboard/KeyMap.h"
+#include "../MenuBar/MenuBar.h"
 
-enum class ModifierKey : uint32_t {
-    None  = 0,
-    Ctrl  = 1u << 0,
-    Shift = 1u << 1,
-    Alt   = 1u << 2,
-    Super = 1u << 3,
-};
-
-inline ModifierKey operator|(ModifierKey a, ModifierKey b) {
-    return static_cast<ModifierKey>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
-}
-
-inline ModifierKey operator&(ModifierKey a, ModifierKey b) {
-    return static_cast<ModifierKey>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
-}
-
-inline ModifierKey& operator|=(ModifierKey& a, ModifierKey b) {
-    a = a | b;
-    return a;
-}
-
-inline bool HasModifier(ModifierKey flags, ModifierKey bit) {
-    return (static_cast<uint32_t>(flags) & static_cast<uint32_t>(bit)) != 0;
-}
 
 class MainWindow : public Window {
 public:
@@ -59,20 +36,8 @@ protected:
 private:
     SharedState* m_shared_state;
     EyeTracker* m_eye_tracker = nullptr;
-
-    // Menu Bar Stuff
-    void DrawMenuBar();
-    const char* GetNormalisedShortcut( std::string key, ModifierKey modifier = ModifierKey::None );
-
-    void ImportConfig();
-    void ProcessPendingImport();
-
-    void ExportConfig();
-    void LoadPreset(int preset);
-
-    // Import / Export Config
-    std::mutex m_dialog_mutex;
-    std::optional<std::string> m_pending_import_path;
+    MenuBar* m_menu_bar = nullptr;
+    friend MenuBar;
 
     // Cursors
     SDL_Cursor* m_crosshair_cursor = nullptr;

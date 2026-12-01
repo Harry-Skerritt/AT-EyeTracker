@@ -50,6 +50,8 @@ set(SOURCES
         src/CustomTrackingListener/CustomTrackingListener.cpp
         src/FileIO/FileIO.h
         src/FileIO/FileIO.cpp
+        src/MenuBar/MenuBar.h
+        src/MenuBar/MenuBar.cpp
 )
 
 if (WIN32)
