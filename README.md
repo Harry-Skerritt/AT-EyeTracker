@@ -12,6 +12,9 @@ OcuKey is an app designed to act as an interface for the [Beam Eye Tracker](http
 
 It allows the eyes to act as an input device and trigger certain keybinds within video games and other applications.
 
+## Downloads
+[MacOS (Apple Silicon)](https://github.com/Harry-Skerritt/AT-EyeTracker/releases/tag/v1.0.0-mac)
+
 ## Requirements
 
 Requires Beam Eye Tracker >= 2.6.11 to be installed, and signed in.
