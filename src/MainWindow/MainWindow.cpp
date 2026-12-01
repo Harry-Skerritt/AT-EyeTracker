@@ -11,15 +11,8 @@
 MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* shared_state, EyeTracker* eye_tracker)
     : Window(title, size, true), m_shared_state(shared_state), m_eye_tracker(eye_tracker)
 {
-    // Keybind Setup
-    m_key_list = KeyMap::GetCommonKeys();
 
-    if (m_key_name_cache.empty()) {
-        m_key_name_cache.reserve(m_key_list.size());
-        for (const auto &key: m_key_list) {
-            m_key_name_cache.push_back(key.name);
-        }
-    }
+
 
     // Draw Var Setup
     m_screen_size = ScreenHelpers::GetScreenSize();
@@ -41,8 +34,7 @@ MainWindow::MainWindow(const char *title, const Vector2Int size, SharedState* sh
     // Dynamic Trigger Setup
     m_monitor_triggers = new DynamicTriggers(m_shared_state, m_monitor_params, m_monitor_scale_factor);
     m_monitor_triggers->LoadTriggerBoxes();
-
-    LoadExistingKeyBinds();
+    m_monitor_triggers->LoadKeyBinds();
 }
 
 MainWindow::~MainWindow() {
@@ -102,15 +94,7 @@ void MainWindow::DrawKeybindPanel() {
 
     ImGui::Text("Keybinds");
 
-    for (int i = 0; i < m_selected_key_indexes.size(); i++) {
-        if (ImGui::Combo(
-            std::to_string(i+1).c_str(), &m_selected_key_indexes.at(i),
-            m_key_name_cache.data(), static_cast<int>(m_key_name_cache.size()))
-        ) {
-            m_shared_state->key_binds.at(i) = m_key_list[m_selected_key_indexes.at(i)].keycode;
-            CompileAndSaveConfig();
-        }
-    }
+    m_monitor_triggers->DrawKeybinds();
 
     ImGui::End();
 }
@@ -150,23 +134,4 @@ void MainWindow::DrawMonitorPanel() {
     m_monitor_triggers->DrawCurrentBox(m_monitor_draw_list);
 
     ImGui::End();
-}
-
-
-// --- State Loading / Saving ---
-void MainWindow::LoadExistingKeyBinds() {
-    size_t key_bind_count = m_shared_state->key_binds.size();
-    m_selected_key_indexes.reserve(key_bind_count);
-
-    for (const auto& key_bind : m_shared_state->key_binds) {
-        m_selected_key_indexes.push_back(KeyMap::GetIndexForKeycode(key_bind));
-    }
-}
-
-void MainWindow::CompileAndSaveConfig() const {
-    // Todo: Once added, call this when drawing new boxes
-    AppConfig config;
-    config.trigger_boxes = m_shared_state->trigger_boxes;
-    config.key_binds = m_shared_state->key_binds;
-    FileIO::SaveConfig(config);
 }

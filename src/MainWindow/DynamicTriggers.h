@@ -7,9 +7,13 @@
 #include <SDL3/SDL.h>
 #include <vector>
 
+#include <iostream>
 #include "imgui.h"
+#include "imgui_internal.h"
+
 #include "../Tools/Math.h"
 #include "../Tools/SharedState.h"
+#include "../VirtualKeyboard/KeyMap.h"
 
 
 class DynamicTriggers {
@@ -19,7 +23,10 @@ public:
 
     // Trigger Boxes
     void LoadTriggerBoxes();
-    std::vector<BoundingBox> GetTriggerBoxes() const;
+    void SaveTriggerBoxes() const;
+
+    // Keybinds
+    void LoadKeyBinds();
 
     // Update
     void Update();
@@ -29,6 +36,8 @@ public:
     void DrawTriggerBoxes(ImDrawList *draw_list) const;
     void DrawCurrentBox(ImDrawList *draw_list);
 
+    void DrawKeybinds();
+
     // Getters
     bool IsLegalPlacement() const { return m_legal_placement; }
     bool ShouldDrawCurrentBox() const { return m_should_draw_curr_box; }
@@ -36,11 +45,17 @@ public:
 private:
     SharedState* m_shared_state;
     PosSize m_monitor_params;
-    std::vector<BoundingBox> m_trigger_boxes;
 
+    // Trigger Boxes
+    std::vector<BoundingBox> m_trigger_boxes;
     bool m_legal_placement = false;
     bool m_should_draw_curr_box = false;
     float m_monitor_scale_factor;
+
+    // Keybinds
+    std::vector<KeyMapping> m_key_list;
+    std::vector<const char *> m_key_name_cache;
+    std::vector<int> m_selected_key_indexes;
 
     // Cursors
     SDL_Cursor* m_crosshair_cursor = nullptr;
@@ -55,6 +70,11 @@ private:
 
     // Helpers
     void ResetMouse();
+    void CompileAndSaveConfig() const;
+
+
+    void RegisterNewTrigger(Vector2 tl, Vector2 br);
+    void DeregisterTrigger(int index);
 };
 
 

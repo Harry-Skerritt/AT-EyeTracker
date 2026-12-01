@@ -3,15 +3,24 @@
 //
 
 #include "DynamicTriggers.h"
-#include "BoxHelpers.h"
-#include <iostream>
-
 #include "../Tools/Colours.h"
 #include "../Tools/Graphics.h"
+#include "BoxHelpers.h"
+
 
 DynamicTriggers::DynamicTriggers(SharedState* shared_state, const PosSize monitor_params, float monitor_scale)
     : m_shared_state(shared_state), m_monitor_params(monitor_params), m_monitor_scale_factor(monitor_scale)
 {
+    // Keybind Setup
+    m_key_list = KeyMap::GetCommonKeys();
+
+    if (m_key_name_cache.empty()) {
+        m_key_name_cache.reserve(m_key_list.size());
+        for (const auto &key: m_key_list) {
+            m_key_name_cache.push_back(key.name);
+        }
+    }
+
     // Cursor Setup
     m_not_allowed_cursor = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_NOT_ALLOWED);
     m_crosshair_cursor = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_CROSSHAIR);
@@ -24,38 +33,49 @@ DynamicTriggers::~DynamicTriggers() {
     SDL_DestroyCursor(m_default_cursor);
 }
 
-// Triggers
+// Trigger Boxes
 void DynamicTriggers::LoadTriggerBoxes() {
     m_trigger_boxes.clear();
-    int i = 0;
+    if (!m_shared_state) return;
+
+    m_trigger_boxes.reserve(m_shared_state->trigger_boxes.size());
     for (const auto& current : m_shared_state->trigger_boxes) {
         float x1 = (current.start_pos.x * m_monitor_scale_factor) + m_monitor_params.x;
         float y1 = (current.start_pos.y * m_monitor_scale_factor) + m_monitor_params.y;
 
         float x2 = (current.end_pos.x * m_monitor_scale_factor) + m_monitor_params.x;
         float y2 = (current.end_pos.y * m_monitor_scale_factor) + m_monitor_params.y;
+
         m_trigger_boxes.push_back({{ x1, y1}, { x2, y2}});
     }
 }
 
-std::vector<BoundingBox> DynamicTriggers::GetTriggerBoxes() const {
-    std::vector<BoundingBox> result;
+void DynamicTriggers::SaveTriggerBoxes() const {
+    if (!m_shared_state || m_monitor_scale_factor == 0.0f) return;
 
-    if (m_monitor_scale_factor != 0.0f) {
-        result.reserve(m_trigger_boxes.size());
+    m_shared_state->trigger_boxes.clear();
+    m_shared_state->trigger_boxes.reserve(m_trigger_boxes.size());
 
-        for (const auto& box : m_trigger_boxes) {
-            float x1 = (box.start_pos.x - m_monitor_params.x) / m_monitor_scale_factor;
-            float y1 = (box.start_pos.y - m_monitor_params.y) / m_monitor_scale_factor;
+    for (const auto& box : m_trigger_boxes) {
+        float x1 = (box.start_pos.x - m_monitor_params.x) / m_monitor_scale_factor;
+        float y1 = (box.start_pos.y - m_monitor_params.y) / m_monitor_scale_factor;
 
-            float x2 = (box.end_pos.x - m_monitor_params.x) / m_monitor_scale_factor;
-            float y2 = (box.end_pos.y - m_monitor_params.y) / m_monitor_scale_factor;
+        float x2 = (box.end_pos.x - m_monitor_params.x) / m_monitor_scale_factor;
+        float y2 = (box.end_pos.y - m_monitor_params.y) / m_monitor_scale_factor;
 
-            result.push_back({{ x1, y1 }, { x2, y2 }});
-        }
+        m_shared_state->trigger_boxes.push_back({{ x1, y1 }, { x2, y2 }});
     }
+}
 
-    return result;
+// Keybinds
+void DynamicTriggers::LoadKeyBinds() {
+    m_selected_key_indexes.clear();
+    size_t key_bind_count = m_shared_state->key_binds.size();
+    m_selected_key_indexes.reserve(key_bind_count);
+
+    for (const auto& key_bind : m_shared_state->key_binds) {
+        m_selected_key_indexes.push_back(KeyMap::GetIndexForKeycode(key_bind));
+    }
 }
 
 
@@ -102,9 +122,7 @@ void DynamicTriggers::HandleEvents(const SDL_Event &event) {
             Vector2 top_left = { std::min(m_mouse_press_pos.x, end.x), std::min(m_mouse_press_pos.y, end.y) };
             Vector2 bottom_right = { std::max(m_mouse_press_pos.x, end.x), std::max(m_mouse_press_pos.y, end.y) };
 
-            m_trigger_boxes.push_back({ top_left, bottom_right });
-            std::cout << "Added new trigger box" << std::endl;
-            m_shared_state->trigger_boxes = GetTriggerBoxes();
+            RegisterNewTrigger(top_left, bottom_right);
         }
 
         ResetMouse();
@@ -114,9 +132,7 @@ void DynamicTriggers::HandleEvents(const SDL_Event &event) {
         m_mouse_press_pos = { static_cast<float>(event.motion.x), static_cast<float>(event.motion.y) };
         if (BoxHelpers::IsInsideAnyTriggerBox(m_mouse_press_pos, m_trigger_boxes)) {
             int index = BoxHelpers::GetClickedBox(m_mouse_press_pos, m_trigger_boxes);
-            if (index != -1) {
-                m_trigger_boxes.erase(m_trigger_boxes.begin() + BoxHelpers::GetClickedBox(m_mouse_press_pos, m_trigger_boxes));
-            }
+            DeregisterTrigger(index);
         }
     }
 }
@@ -163,9 +179,69 @@ void DynamicTriggers::DrawCurrentBox(ImDrawList *draw_list) {
         curr_colour, IM_COL32(0, 0, 0, 255));
 }
 
+void DynamicTriggers::DrawKeybinds() {
+    for (int i = 0; i < m_selected_key_indexes.size(); i++) {
+        if (ImGui::Combo(
+            std::to_string(i+1).c_str(), &m_selected_key_indexes.at(i),
+            m_key_name_cache.data(), static_cast<int>(m_key_name_cache.size()))
+        ) {
+            m_shared_state->key_binds.at(i) = m_key_list[m_selected_key_indexes.at(i)].keycode;
+            CompileAndSaveConfig();
+        }
+
+    }
+}
+
+
 // Helpers
 void DynamicTriggers::ResetMouse() {
     m_mouse_press_pos = {-1.0f, -1.0f};
     m_mouse_current_pos = {-1.0f, -1.0f};
     m_mouse_release_pos = {-1.0f, -1.0f};
+}
+
+void DynamicTriggers::RegisterNewTrigger(Vector2 tl, Vector2 br) {
+    // Local Update
+    m_trigger_boxes.push_back({ tl, br });
+    m_selected_key_indexes.push_back(0);
+
+    // Config Update
+    SaveTriggerBoxes();
+
+    if (m_shared_state) {
+        SDL_Keycode default_key = m_key_list.empty() ? SDLK_UNKNOWN : m_key_list.front().keycode;
+        m_shared_state->key_binds.push_back(default_key);
+    }
+
+    CompileAndSaveConfig();
+    std::cout << "Added new trigger box" << std::endl;
+}
+
+void DynamicTriggers::DeregisterTrigger(int index) {
+    if (index == -1) return;
+    // Local Update
+    m_trigger_boxes.erase(m_trigger_boxes.begin() + index);
+
+    if (static_cast<size_t>(index) < m_selected_key_indexes.size()) {
+        m_selected_key_indexes.erase(m_selected_key_indexes.begin() + index);
+    }
+
+    // Config Update
+    SaveTriggerBoxes();
+
+    if (m_shared_state && static_cast<size_t>(index) < m_shared_state->key_binds.size()) {
+        m_shared_state->key_binds.erase(m_shared_state->key_binds.begin() + index);
+    }
+
+    CompileAndSaveConfig();
+    std::cout << "Removed trigger box" << std::endl;
+}
+
+
+// --- State Loading / Saving ---
+void DynamicTriggers::CompileAndSaveConfig() const {
+    AppConfig config;
+    config.trigger_boxes = m_shared_state->trigger_boxes;
+    config.key_binds = m_shared_state->key_binds;
+    FileIO::SaveConfig(config);
 }

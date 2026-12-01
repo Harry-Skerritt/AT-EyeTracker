@@ -8,18 +8,14 @@
 #include <memory>
 #include <string>
 #include <iostream>
-
 #include <SDL3/SDL.h>
+#include "imgui.h"
 
 #include "DynamicTriggers.h"
-#include "imgui.h"
-#include "imgui_internal.h"
-
-#include "../Tools/Colours.h"
 #include "../Window/Window.h"
 #include "../EyeTracker/EyeTracker.h"
 #include "../Tools/SharedState.h"
-#include "../VirtualKeyboard/KeyMap.h"
+#include "../Tools/Colours.h"
 #include "../MenuBar/MenuBar.h"
 
 
@@ -38,6 +34,7 @@ private:
     SharedState* m_shared_state;
     EyeTracker* m_eye_tracker = nullptr;
     DynamicTriggers* m_monitor_triggers = nullptr;
+
     MenuBar* m_menu_bar = nullptr;
     friend MenuBar;
 
@@ -54,25 +51,12 @@ private:
     void DrawTopPanel() const;
     void DrawMonitorPanel();
 
-    // --- Keybinds Panel ---
-    std::vector<KeyMapping> m_key_list;
-    std::vector<const char *> m_key_name_cache;
-    std::vector<int> m_selected_key_indexes;
-
-    void LoadExistingKeyBinds();
-
     // --- Monitor Panel ---
     Vector2Int m_screen_size = { -1, -1 };
     PosSize m_monitor_params = { 0, 0, 0, 0 };
     float m_monitor_scale_factor = 0.4f;
 
     ImDrawList* m_monitor_draw_list = nullptr;
-    //std::vector<BoundingBox> m_trigger_boxes;
-    //void LoadExistingTriggerBoxes();
-
-    // --- Other ---
-    void CompileAndSaveConfig() const;
-
 };
 
 

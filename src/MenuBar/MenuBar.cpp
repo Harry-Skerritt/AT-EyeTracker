@@ -143,9 +143,7 @@ void MenuBar::ProcessPendingImport() {
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
 
-    m_main_window->m_selected_key_indexes.clear();
-    m_main_window->LoadExistingKeyBinds();
-
+    m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
@@ -186,10 +184,10 @@ void MenuBar::LoadPreset(int preset) {
     std::string preset_path = "assets/presets/";
 
     switch (preset) {
-        case 1: preset_path += "preset_01.txt"; break;
-        case 2: preset_path += "preset_02.txt"; break;
-        case 3: preset_path += "preset_03.txt"; break;
-        case 4: preset_path += "preset_04.txt"; break;
+        case 1: preset_path += "preset_01.okc"; break;
+        case 2: preset_path += "preset_02.okc"; break;
+        case 3: preset_path += "preset_03.okc"; break;
+        case 4: preset_path += "preset_04.okc"; break;
         default: preset_path = "error";
     }
 
@@ -204,9 +202,7 @@ void MenuBar::LoadPreset(int preset) {
     m_shared_state->key_binds = config.key_binds;
     m_shared_state->trigger_boxes = config.trigger_boxes;
 
-    m_main_window->m_selected_key_indexes.clear();
-    m_main_window->LoadExistingKeyBinds();
-
+    m_main_window->m_monitor_triggers->LoadKeyBinds();
     m_main_window->m_monitor_triggers->LoadTriggerBoxes();
 }
 
@@ -218,7 +214,7 @@ void MenuBar::SavePreset() {
 void MenuBar::OpenFileDialogue(bool is_input, const SDL_DialogFileFilter *filters, int num_filters) {
 
     static const SDL_DialogFileFilter default_filters[] = {
-        { "Text Config", "txt" },
+        { "OcuKey Config", "okc" },
         { "All Files", "*" }
     };
 
@@ -250,7 +246,8 @@ void MenuBar::OpenFileDialogue(bool is_input, const SDL_DialogFileFilter *filter
     if (is_input) {
         SDL_ShowOpenFileDialog(callback, this, window, filters, num_filters, nullptr, false);
     } else {
-        SDL_ShowSaveFileDialog(callback, this, window, filters, num_filters, nullptr);
+        const char* default_name = "config.okc";
+        SDL_ShowSaveFileDialog(callback, this, window, filters, num_filters, default_name);
     }
 }
 

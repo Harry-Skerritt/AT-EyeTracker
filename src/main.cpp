@@ -114,7 +114,7 @@ int main() {
 
 
     // Config Setup
-    FileIO::SetConfigPath("assets/config.txt");
+    FileIO::SetConfigPath("assets/config.okc");
     AppConfig config = FileIO::LoadConfig();
 
     // Setup Shared State
