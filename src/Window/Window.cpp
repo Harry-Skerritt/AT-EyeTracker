@@ -81,7 +81,7 @@ Window::Window(const char *title, const Vector2Int size, const bool use_open_gl,
         m_imgui_io = &ImGui::GetIO();
         (void)m_imgui_io;
         if (transparent) {
-            m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoKeyboard;
+            m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoKeyboard | ImGuiConfigFlags_NoMouseCursorChange;
         } else {
             m_imgui_io->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         }

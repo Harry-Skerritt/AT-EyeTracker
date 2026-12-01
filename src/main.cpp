@@ -11,6 +11,10 @@
 #include "VirtualKeyboard/VirtualKeyboard.h"
 #include "Window/Window.h"
 
+#if defined(__APPLE__)
+#include "MacHelpers/MacHelpers.h"
+#endif
+
 // Global Vars
 // Helpers
 void LogPlatform() {
@@ -25,6 +29,7 @@ void LogPlatform() {
 }
 
 // Todo: Make it so that the OcuKey window can be interacted with when the overlay is shown
+// Done ^ Todo: Test On Windows
 
 // Window Helpers
 bool IsNotNullAndOpen(const Window* window_ptr) {
@@ -153,8 +158,13 @@ int main() {
         // Event Polling
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                shared_state.quit_requested = true;
+                continue;
+            }
+
             if (IsNotNullAndOpen(main_window.get())) main_window->HandleEvent(event);
-            if (IsNotNullAndOpen(overlay_window.get())) overlay_window->HandleEvent(event);
+            //if (IsNotNullAndOpen(overlay_window.get())) overlay_window->HandleEvent(event);
         }
 
         if (VirtualKeyboard::TrackingHotKeyPressed()) {
@@ -177,14 +187,22 @@ int main() {
         if (curr_overlay != shared_state.show_overlay) {
             if (shared_state.show_overlay) {
                 SDL_ShowWindow(overlay_window->GetSDLWindow());
+#if defined(__APPLE__)
+                SetMainWindowLevel(main_window->GetSDLWindow(), true);
+#else
+                SDL_RaiseWindow(main_window->GetSDLWindow());
+#endif
             } else {
                 SDL_HideWindow(overlay_window->GetSDLWindow());
+#if defined(__APPLE__)
+                SetMainWindowLevel(main_window->GetSDLWindow(), false);
+#endif
             }
             curr_overlay = shared_state.show_overlay;
         }
 
         // Window Loop
-        UpdateAndRenderWindow(overlay_window.get());
+        if (shared_state.show_overlay) UpdateAndRenderWindow(overlay_window.get());
         UpdateAndRenderWindow(main_window.get());
 
         // Eye Tracking Loop

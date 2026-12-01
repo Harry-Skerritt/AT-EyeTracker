@@ -40,13 +40,20 @@ MainWindow::~MainWindow() {
 
 void MainWindow::HandleEvent(const SDL_Event &event) {
     Window::HandleEvent(event);
-    m_menu_bar->HandleEvents(event);
-    m_monitor_triggers->HandleEvents(event);
 
-    if (m_target_id != 0 && m_target_id == GetWindowID()) {
-        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED || event.type == SDL_EVENT_QUIT) {
-            m_shared_state->quit_requested = true;
-        }
+    if (m_menu_bar)m_menu_bar->HandleEvents(event);
+    if (m_monitor_triggers) m_monitor_triggers->HandleEvents(event);
+
+    if (event.type == SDL_EVENT_QUIT) {
+        m_shared_state->quit_requested = true;
+        return;
+    }
+
+    if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
+        m_target_id != 0 &&
+        m_target_id == GetWindowID()
+    ) {
+        m_shared_state->quit_requested = true;
     }
 }
 

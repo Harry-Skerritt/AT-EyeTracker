@@ -62,6 +62,7 @@ if (WIN32)
 elseif (APPLE)
     list(APPEND SOURCES src/VirtualKeyboard/VirtualKeyboard_mac.cpp)
     list(APPEND SOURCES src/OverlayWindow/OverlayWindow_mac.mm)
+    list(APPEND SOURCES src/MacHelpers/MacHelpers.mm)
     find_library(CORE_GRAPHICS CoreGraphics)
 endif ()
 
